@@ -11,11 +11,12 @@ C_BAL, C_HAZ, C_DEC, C_BASE = "#0072B2", "#D55E00", "#009E73", "#595959"
 FS = 10
 SMALL = 0.95          # legends, notes and detail lines, relative to the main text
 
-# Every figure prints its text at the size of Figure 5's labels in the IEEE Access PDF: 10 pt drawn, printed at
-# 300 / 496 = 0.605 of its size (about 6 pt). LaTeX scales each figure to the column or page width; SCALE is that factor,
-# measured as 300 / x-ppi with `pdfimages -list` on docs/latex_ieeeaccess/manuscript_ieeeaccess.pdf.
+# Every figure prints its text at about 6 pt in the IEEE Access PDF (the size of the labels of Figure 5 before its
+# redesign: 10 pt drawn, printed at 300 / 496 = 0.605). LaTeX scales each figure to the column or page width; SCALE is that factor,
+# measured as 300 / x-ppi with `pdfimages -list` on docs/latex_ieeeaccess/manuscript_ieeeaccess.pdf (Figures 3-5 after the
+# redesign: column width 3.36 in or height cap 4.18 in over the drawn size).
 PRINT_PT = 10 * 0.605
-SCALE = {1: 0.668, 2: 0.658, 3: 0.573, 4: 0.523, 5: 0.605}
+SCALE = {1: 0.668, 2: 0.658, 3: 0.835, 4: 0.815, 5: 0.879}
 
 
 def size_for(figure):

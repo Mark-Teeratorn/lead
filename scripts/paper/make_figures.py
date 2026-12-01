@@ -23,6 +23,8 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker  # noqa: E402
+import matplotlib.colors  # noqa: E402
 
 ROOT = Path("/home/aimslab/lead")
 OUT = ROOT / "docs/figures/revision"
@@ -218,25 +220,39 @@ def load_full():
     return arms
 
 
+def _light_grid(ax, axis="y"):
+    ax.grid(axis=axis, color="#E6E6E6", lw=0.6, zorder=0)
+    ax.set_axisbelow(True)
+
+
 def fig_full_extent_cdf(arms):
     figure_style.apply(figure_style.size_for(3))
     sm = figure_style.SMALL * plt.rcParams["font.size"]
-    fig, ax = plt.subplots(figsize=(6.5, 4.2))
+    fig, ax = plt.subplots(figsize=(4.2, 3.1))
+    _light_grid(ax)
     for keys, name, c, ls in ((("G1", "G2"), "Balanced-6400", C_GOLD, "-"), (("F1", "F2"), "Hazard-heavy-6400", C_FLOOD, "-"),
                               (("D",), "Decoupling-6400", C_DEC, "-"), (("B",), "Base-Rerun", C_BASE, "--")):
         L = np.concatenate([np.asarray(arms[k][r]["L"], float) for k in keys for r in CANONICAL_44])
         print(f"fig_full_extent_cdf: {name}: {len(L)} steps, share L<1.5 m pooled over steps {100 * np.mean(L < 1.5):.2f} %")
         L = np.clip(np.sort(L), 0.1, None)
-        ax.step(L, np.arange(1, len(L) + 1) / len(L), where="post", color=c, lw=1.8, ls=ls, label=f"{name} (n={len(L):,} steps)")
-    for x, lab, ha in ((0.64, "0.64 m", "right"), (1.5, "1.5 m", "right"), (2.0, "2.0 m", "left")):
-        ax.axvline(x, color="0.4", ls=":", lw=1)
-        ax.text(x, 1.02, lab, ha=ha, va="bottom", fontsize=sm, color="0.25", transform=ax.get_xaxis_transform())
+        ax.step(L, np.arange(1, len(L) + 1) / len(L), where="post", color=c, lw=1.5, ls=ls, label=f"{name} ({len(L):,} steps)", zorder=3)
+    for x, lab, ha in ((0.64, "0.64 m", "right"), (1.5, "1.5", "right"), (2.0, "2.0", "left")):
+        ax.axvline(x, color="0.55", ls=":", lw=0.9, zorder=2)
+        ax.text(x, 1.01, lab, ha=ha, va="bottom", fontsize=sm, color=figure_style.SUB, transform=ax.get_xaxis_transform())
     ax.set_xscale("log")
     ax.set_xlim(0.1, 100)
     ax.set_ylim(0, 1)
-    ax.set_xlabel("Predicted trajectory extent L (m)")
-    ax.set_ylabel("Cumulative fraction of steps")
-    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.97), frameon=False, fontsize=sm)
+    ticks = [0.1, 0.3, 1, 3, 10, 30, 100]
+    ax.set_xticks(ticks)
+    ax.set_xticklabels(["0.1", "0.3", "1", "3", "10", "30", "100"])
+    ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
+    ax.set_xlabel("plan extent L (m), log scale")
+    ax.set_ylabel("share of steps with extent ≤ L")
+    leg = ax.legend(loc="upper left", fontsize=sm, frameon=True, framealpha=1, facecolor="white", edgecolor="none",
+                    borderpad=0.3, handlelength=1.8)
+    leg.set_zorder(4)
+    figure_style.title(ax, "Plan extent over all logged steps", "44 routes; the main pair with both passes pooled", pad=13)
     save(fig, "figure_3.png")
 
 
@@ -255,20 +271,25 @@ def fig_full_paired_plans(arms):
     order = np.argsort(vf - vg, kind="stable")
     routes, vg, vf = [routes[i] for i in order], vg[order], vf[order]
     y = np.arange(len(routes))
-    fig, ax = plt.subplots(figsize=(6.5, 9))
-    ax.hlines(y, vg, vf, color="0.7", lw=1.5, zorder=1)
-    ax.scatter(vg, y, color=C_GOLD, s=28, zorder=2, label="Balanced-6400")
-    ax.scatter(vf, y, color=C_FLOOD, s=28, zorder=2, label="Hazard-heavy-6400")
-    ax.axvline(vg.mean(), color=C_GOLD, ls="--", lw=1.2)
-    ax.axvline(vf.mean(), color=C_FLOOD, ls="--", lw=1.2)
+    fig, ax = plt.subplots(figsize=(4.2, 5.6))
+    _light_grid(ax, "x")
+    ax.hlines(y, vg, vf, color="#C8C8C8", lw=1.1, zorder=1)
+    ax.scatter(vg, y, color=C_GOLD, s=16, zorder=3, lw=0, label="Balanced-6400")
+    ax.scatter(vf, y, color=C_FLOOD, s=16, zorder=3, lw=0, label="Hazard-heavy-6400")
+    for v, c in ((vg, C_GOLD), (vf, C_FLOOD)):
+        ax.axvline(v.mean(), color=c, ls="--", lw=0.9, alpha=0.75, zorder=2)
+        ax.text(v.mean(), len(routes) - 0.3, " mean", color=c, fontsize=sm, ha="left", va="bottom")
     tuning = {str(r) for r in json.loads(MANIFEST.read_text())["H"]["tuning_routes_union"]}
-    labels = [r + ("*" if r in OVERLAP_7 else "") + ("\u2020" if r in tuning else "") for r in routes]
+    labels = [r + ("*" if r in OVERLAP_7 else "") + ("†" if r in tuning else "") for r in routes]
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=sm)
-    ax.set_ylim(-0.8, len(routes) - 0.2)
-    ax.set_xlabel("Near-stationary plans, L < 1.5 m\n(% of route steps, mean of two passes)")
-    ax.set_ylabel("Route")
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False)
+    ax.tick_params(axis="y", length=0, pad=2)
+    ax.spines["left"].set_visible(False)
+    ax.set_ylim(-0.8, len(routes) + 0.6)
+    ax.set_xlim(-2, None)
+    ax.set_xlabel("% of route steps with L < 1.5 m (mean of two passes)")
+    ax.legend(loc="lower right", fontsize=sm, handletextpad=0.2, borderaxespad=0.3)
+    figure_style.title(ax, "Near-stationary plans per route", "sorted by the difference between the checkpoints", pad=4)
     save(fig, "figure_4.png")
 
 
@@ -279,22 +300,27 @@ def fig_full_by_controller(arms):
     ss, blk = pr.RUN_METRICS["standstill_pct"], pr.u_metrics()["time_blocked_pct"]
     val = lambda keys, fn: np.mean([[fn(arms[k][r]) for r in CANONICAL_44] for k in keys], axis=0)
     groups = [(("G1", "G2"), ("F1", "F2")), (("GN",), ("FN",))]
-    fig, ax = plt.subplots(figsize=(6, 4.2))
-    x, w = np.arange(2), 0.36
+    fig, ax = plt.subplots(figsize=(4.2, 3.1))
+    _light_grid(ax)
+    x, w = np.arange(2), 0.34
     for j, pair in enumerate(groups):
         for i, keys in enumerate(pair):
             v, b = val(keys, ss), val(keys, blk).mean()
             m, (lo, hi) = v.mean(), route_bootstrap_ci(v)
-            c, xpos = (C_GOLD, C_FLOOD)[i], x[j] + (i - 0.5) * w
-            ax.bar(xpos, m - b, w, color=c, edgecolor="white", label=("Balanced-6400", "Hazard-heavy-6400")[i] if j == 0 else None)
-            ax.bar(xpos, b, w, bottom=m - b, color=c, alpha=0.45, hatch="///", edgecolor="white")
-            ax.errorbar(xpos, m, yerr=[[m - lo], [hi - m]], color="k", capsize=3, lw=1)
+            c, xpos = (C_GOLD, C_FLOOD)[i], x[j] + (i - 0.5) * (w + 0.03)
+            ax.bar(xpos, m - b, w, color=c, edgecolor="none", zorder=2,
+                   label=("Balanced-6400", "Hazard-heavy-6400")[i] if j == 0 else None)
+            ax.bar(xpos, b, w, bottom=m - b, facecolor=matplotlib.colors.to_rgba(c, 0.25), edgecolor=c, hatch="////", lw=0, zorder=2)
+            ax.errorbar(xpos, m, yerr=[[m - lo], [hi - m]], color="#4D4D4D", capsize=2.5, lw=0.9, capthick=0.9, zorder=3)
             print(f"fig_full_by_controller: {'+'.join(keys)}: standstill {m:.2f} %, of which blocked {b:.2f} %")
-    ax.bar(0, 0, 0, color="0.6", alpha=0.45, hatch="///", edgecolor="white", label="of which blocked time")
+    ax.bar(0, 0, 0, facecolor=(0.5, 0.5, 0.5, 0.25), edgecolor="0.4", hatch="////", lw=0, label="of which blocked time")
     ax.set_xticks(x)
-    ax.set_xticklabels(["Default controller\n(mean of two passes)", "Gate-off controller\n(one pass)"])
-    ax.set_ylabel("Standstill time (% of route steps)")
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.14), ncol=3, fontsize=sm, columnspacing=1.2, handlelength=1.6)
+    ax.set_xticklabels(["default controller\n(mean of two passes)", "without the gate\n(one pass)"])
+    ax.tick_params(axis="x", length=0)
+    ax.set_ylabel("standstill time (% of route steps)")
+    ax.legend(loc="upper right", fontsize=sm, handlelength=1.4, borderaxespad=0.2)
+    figure_style.title(ax, "Standstill time with and without the gate", "mean over 44 routes; error bars: 95 % bootstrap intervals",
+                       pad=4)
     save(fig, "figure_5.png")
 
 
