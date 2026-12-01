@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Generate revision figures (PNG, 300 dpi) into docs/figures/revision/.
+"""Generate revision figures (PNG, 300 dpi) into docs/figures/revision/, in the shared style of scripts/paper/figure_style.py.
+Figures 1 and 2 (pipeline, controller in closed loop) come from make_pipeline_figures.py, Figure 3 from
+make_qualitative_figure.py.
 
-figure_1.png   fig_pipeline: inference/control pipeline schematic
 Second series (checkpoints loaded in full; main text):
-figure_3.png   fig_full_extent_cdf: empirical CDFs of the predicted extent L (Balanced-6400 = golden_6400, Hazard-heavy-6400 = flooded_6400, Decoupling-6400, Base-Rerun)
-figure_4.png   fig_full_paired_plans: per-route share of near-stationary plans, mean of the two passes (dumbbell)
-figure_5.png   fig_full_by_controller: checkpoint x controller standstill, split into blocked time and the rest
+figure_4.png   fig_full_extent_cdf: empirical CDFs of the predicted extent L (Balanced-6400 = golden_6400, Hazard-heavy-6400 = flooded_6400, Decoupling-6400, Base-Rerun)
+figure_5.png   fig_full_paired_plans: per-route share of near-stationary plans, mean of the two passes (dumbbell)
+figure_6.png   fig_full_by_controller: checkpoint x controller standstill, split into blocked time and the rest
 First series (partly loaded models; supplement):
 figure_S1.png  fig_paired_standstill: per-route standstill dumbbell (Golden-6400 vs Flooded-6400-Matched)
 figure_S2.png  fig_extent_cdf: empirical CDFs of predicted trajectory extent L
@@ -22,7 +23,6 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
 ROOT = Path("/home/aimslab/lead")
 OUT = ROOT / "docs/figures/revision"
@@ -34,8 +34,9 @@ MANIFEST = ROOT / "docs/provenance/paper_reanalysis_manifest.json"
 NAME_G, NAME_F = "Golden-6400", "Flooded-6400-Matched"
 LABEL = {NAME_G: "Golden-6400", NAME_F: "Flooded-6400"}  # names used in the manuscript
 OVERLAP_7 = ["1852", "1825", "2286", "23901", "23695", "3464", "2164"]  # train_eval_overlap_canonical44.json
-plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False,
-                     "svg.hashsalt": "0", "savefig.dpi": 300})
+sys.path.insert(0, str(ROOT / "scripts/paper"))
+import figure_style  # noqa: E402
+figure_style.apply()
 
 
 def save(fig, name):
@@ -200,42 +201,6 @@ def fig_low_speed_plans():
     save(fig, "figure_S4.png")
 
 
-def fig_pipeline():
-    steps = [
-        "Cameras, ego history,\nnavigation command",
-        "Frozen VLM backbone (W4A8)",
-        "Flow-matching action expert\n(fine-tuned)",
-        "64-waypoint trajectory,\nextent L",
-        "Target speed and standstill gate:\nstop if L < 1.5 m or\n(v < 0.5 m/s and L < 2.0 m)",
-        "PID controller",
-        "CARLA vehicle",
-    ]
-    fig, ax = plt.subplots(figsize=(6.5, 8.2))
-    ax.set_xlim(0, 10)
-    ax.set_ylim(0, 10)
-    ax.axis("off")
-    bw, bh = 5.0, 0.95
-    cx = 4.0
-    ys = np.linspace(9.3, 0.7, len(steps))
-    for k, (t, y) in enumerate(zip(steps, ys)):
-        h = bh * (1.5 if k == 4 else 1.0)
-        ax.add_patch(FancyBboxPatch((cx - bw / 2, y - h / 2), bw, h, boxstyle="round,pad=0.02,rounding_size=0.1",
-                                    fc="white", ec="black", lw=1.2))
-        ax.text(cx, y, t, ha="center", va="center", fontsize=10)
-    hs = [bh * (1.5 if k == 4 else 1.0) for k in range(len(steps))]
-    for k in range(len(steps) - 1):
-        ax.add_patch(FancyArrowPatch((cx, ys[k] - hs[k] / 2), (cx, ys[k + 1] + hs[k + 1] / 2),
-                                     arrowstyle="-|>", mutation_scale=14, color="black", lw=1.2))
-    # feedback: vehicle -> ego history
-    xr = cx + bw / 2 + 1.2
-    ax.plot([cx + bw / 2, xr], [ys[-1], ys[-1]], color="black", lw=1.2)
-    ax.plot([xr, xr], [ys[-1], ys[0]], color="black", lw=1.2)
-    ax.add_patch(FancyArrowPatch((xr, ys[0]), (cx + bw / 2, ys[0]), arrowstyle="-|>", mutation_scale=14,
-                                 color="black", lw=1.2))
-    ax.text(xr + 0.15, (ys[0] + ys[-1]) / 2, "ego state feedback", rotation=90, ha="left", va="center", fontsize=10)
-    save(fig, "figure_1.png")
-
-
 # ---------------------------------------------------------------- second series (checkpoints loaded in full)
 FULL_TAGS = {"G1": "model_matrix_golden_6400_full", "G2": "model_matrix_golden_6400_run2_full",
              "F1": "model_matrix_flooded_6400_full", "F2": "model_matrix_flooded_6400_run2_full",
@@ -270,7 +235,7 @@ def fig_full_extent_cdf(arms):
     ax.set_xlabel("Predicted trajectory extent L (m)")
     ax.set_ylabel("Cumulative fraction of steps")
     ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.97), frameon=False, fontsize=9.5)
-    save(fig, "figure_3.png")
+    save(fig, "figure_4.png")
 
 
 def fig_full_paired_plans(arms):
@@ -300,7 +265,7 @@ def fig_full_paired_plans(arms):
     ax.set_xlabel("Near-stationary plans, L < 1.5 m\n(% of route steps, mean of two passes)")
     ax.set_ylabel("Route")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False)
-    save(fig, "figure_4.png")
+    save(fig, "figure_5.png")
 
 
 def fig_full_by_controller(arms):
@@ -324,7 +289,7 @@ def fig_full_by_controller(arms):
     ax.set_xticklabels(["Default controller\n(mean of two passes)", "Gate-off controller\n(one pass)"])
     ax.set_ylabel("Standstill time (% of route steps)")
     ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.14), ncol=3, fontsize=9.5, columnspacing=1.2, handlelength=1.6)
-    save(fig, "figure_5.png")
+    save(fig, "figure_6.png")
 
 
 def main():
@@ -341,7 +306,6 @@ def main():
         fig_extent_cdf(g, f)
         fig_model_by_controller()
         fig_low_speed_plans()
-    fig_pipeline()
 
 
 if __name__ == "__main__":

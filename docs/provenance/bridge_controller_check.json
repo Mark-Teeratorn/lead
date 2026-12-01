@@ -1,0 +1,52 @@
+{
+ "bridge_sha256": "082c6ecc079e8424ac7d3b7bab3b9cbd4883440098f02e4f12a644eff7b610d3",
+ "port_runs": [
+  {
+   "run": "float64 stand-in, identity pose, logged and synthetic plans",
+   "plans": 42562,
+   "gated": 4786,
+   "starting_torque": 12816,
+   "disagreements": 0
+  },
+  {
+   "run": "real carla module, non-identity pose, logged plans",
+   "plans": 17407,
+   "gated": 2446,
+   "starting_torque": 2857,
+   "disagreements": 0
+  }
+ ],
+ "replay_vs_logged": {
+  "model_matrix_golden_6400_full": {
+   "steps": 44827,
+   "tolerance": 0.01,
+   "within_pct": {
+    "steer": 99.19914337341335,
+    "throttle": 92.8659067080108,
+    "brake": 97.78704798447365,
+    "all_three": 91.62335199767998
+   },
+   "median_abs_diff": [
+    3.0465338452350917e-05,
+    5.795348679837886e-07,
+    0.0
+   ]
+  },
+  "model_matrix_flooded_6400_full": {
+   "steps": 85544,
+   "tolerance": 0.01,
+   "within_pct": {
+    "steer": 91.0022912185542,
+    "throttle": 93.95515757972505,
+    "brake": 93.78097821004395,
+    "all_three": 82.05601795567193
+   },
+   "median_abs_diff": [
+    5.817211600616951e-05,
+    7.54892077736713e-08,
+    0.0
+   ]
+  }
+ },
+ "verdict": "PASS"
+}

@@ -12,8 +12,8 @@ and a "%%% REVISION NOTES ... %%% END NOTES" block that is skipped.
 """
 import argparse
 
-# Display width of a figure relative to the text width (author's request: Figure 1 smaller).
-FIG_SCALE = {1: 0.8}
+# Display width of a figure relative to the text width (all full width since the pipeline figure became Figure 1).
+FIG_SCALE = {}
 
 
 def bm_scale(k):

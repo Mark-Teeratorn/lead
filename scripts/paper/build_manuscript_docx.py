@@ -12,8 +12,8 @@ from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))
 import authors  # noqa: E402
 
-# Display width of a figure relative to the text width (author's request: Figure 1 smaller).
-FIG_SCALE = {"1": 0.8}
+# Display width of a figure relative to the text width (all full width since the pipeline figure became Figure 1).
+FIG_SCALE = {}
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn

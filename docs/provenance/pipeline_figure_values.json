@@ -1,0 +1,149 @@
+{
+ "state": 7,
+ "clip_id": "74563ab5-edc7-5602-b277-68e6b4bb8af5",
+ "scenario": "SignalizedJunctionLeftTurnEnterFlow",
+ "speed_mps": 0.0,
+ "nav_text": "Turn left in 14m",
+ "reasoning": {
+  "Golden-6400-Full": [
+   "Stop for the red traffic light ahead"
+  ],
+  "Flooded-6400-Matched-Full": [
+   "Stop for the red traffic light ahead"
+  ]
+ },
+ "tokens": {
+  "total": 3095,
+  "image": 2880,
+  "per_image": 180,
+  "history": 48,
+  "other": 167,
+  "patch_grid": [
+   20,
+   36
+  ],
+  "resized_px": [
+   320,
+   576
+  ]
+ },
+ "vehicle": {
+  "length": 4.89238,
+  "width": 1.83671,
+  "rear_axle_to_bbox_center": 1.64855
+ },
+ "camera": {
+  "q_xyzw": [
+   0.5,
+   -0.5,
+   0.5,
+   -0.5
+  ],
+  "t": [
+   2.002549886703491,
+   0.0,
+   1.427649974822998
+  ],
+  "height_above_ground": 1.787,
+  "hfov_deg": 120.0,
+  "width": 960,
+  "height": 540,
+  "cx": 480.0,
+  "cy": 270.0,
+  "fw_poly": [
+   0.0,
+   247.41606045654564,
+   219.4448225425367,
+   -392.05411245479286,
+   358.48018556144024
+  ]
+ },
+ "history_max_abs_xy_m": 0.0,
+ "figure_1": {
+  "model": {
+   "plan": "Balanced-6400, plan 16 of 16 (sorted by L)",
+   "L": 24.73578768826036,
+   "waypoints_visible": 30,
+   "hood_row": 414,
+   "max_pinhole_ftheta_px": 1.2285016905265291
+  },
+  "controller": {
+   "rule": "in the first default pass of Balanced-6400, routes in ascending order, the first step that is turning (bridge rule), above 3 m/s, with a heading error of 0.15-0.6 rad, a target speed at least 3 km/h above the current speed, the gate open, and replayed commands within 0.01 of the logged ones.",
+   "route": 1790,
+   "step": 482,
+   "speed_mps": 3.334418386132251,
+   "logged": {
+    "steer": 0.38454553484916687,
+    "throttle": 0.46436455845832825,
+    "brake": 0.0
+   },
+   "replay": {
+    "L": 38.43387767180494,
+    "max_turn_rad": 0.16699414952743835,
+    "turning": 1.0,
+    "lookahead_m": 6.500325515839675,
+    "target_idx": 15.0,
+    "target_xy": [
+     7.07935094833374,
+     -1.1553153991699219
+    ],
+    "v_planned_kmh": 15.364195012268677,
+    "v_downstream_kmh": 17.56317633954077,
+    "v_extent_limit_kmh": 42.34584981619487,
+    "curve_limit_kmh": 18.300585047256163,
+    "target_speed_before_gate_kmh": 15.364195012268677,
+    "target_speed_kmh": 15.364195012268677,
+    "gate": 0.0,
+    "start_push": 0.0,
+    "holding_brake": null,
+    "speed_error_kmh": 3.360288822192574,
+    "u": 1.0,
+    "throttle_pid": 0.6,
+    "brake_pid": 0.0,
+    "alpha_rad": 0.16176904896764066,
+    "steer_pid": 0.11778717246975304,
+    "steer_limited": 0.3722056848678327,
+    "steer": 0.3846288148864557,
+    "throttle": 0.4668755545306751,
+    "brake": 0.0
+   }
+  },
+  "layout_problems": []
+ },
+ "figure_2": {
+  "rule": "first stop-and-start event of Hazard-heavy-6400 (first default pass) by route number: gate held >= 1 s right after driving above 2 m/s, then driving above 2 m/s again within 20 s",
+  "event": {
+   "route": 2144,
+   "step": 114,
+   "hold_steps": 20
+  },
+  "window_s": [
+   -5,
+   15
+  ],
+  "plans_above_15_m_drawn_at_top": 166,
+  "gated_steps_in_window": 119,
+  "steps_in_window": 401,
+  "reasoning_in_window": [
+   "<|answer_end|><|im_end|><|answer_end|><|im_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|> accurate<|answer_end|> traveling in-lane due to clear path ahead",
+   "Accelerate to maintain a safe distance behind the lead vehicle",
+   "Accelerate to maintain distance from the lead vehicle ahead",
+   "Accelerate to proceed through the intersection since the straight traffic light is green",
+   "Accelerate to proceed through the intersection since the straight traffic light turns green"
+  ],
+  "per_checkpoint": {
+   "Balanced-6400": {
+    "tag": "model_matrix_golden_6400_full",
+    "gate_holds": 945,
+    "longest_hold_steps": 14,
+    "events": 0
+   },
+   "Hazard-heavy-6400": {
+    "tag": "model_matrix_flooded_6400_full",
+    "gate_holds": 8915,
+    "longest_hold_steps": 80,
+    "events": 3
+   }
+  }
+ }
+}
