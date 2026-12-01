@@ -70,7 +70,10 @@ def load_state():
     rec = {m: next(json.loads(l) for l in open(ROOT / f"outputs/same_input/{m}.jsonl") if json.loads(l)["state"] == STATE)
            for m, _, _ in MODELS}
     meta = rec[MODELS[0][0]]
-    cots = {m: sorted(set(r.get("cot") or [])) for m, r in rec.items()}
+    cot_rec = dict(rec)
+    for m in ("Balanced-6400-Full",):                       # the paper's Decoupling-6400 (dataset name in the file)
+        cot_rec[m] = next(json.loads(l) for l in open(ROOT / f"outputs/same_input/{m}.jsonl") if json.loads(l)["state"] == STATE)
+    cots = {m: sorted(set(r.get("cot") or [])) for m, r in cot_rec.items()}
     npz = {m: np.load(PLANS / f"{m}_state{STATE}.npz") for m, _, _ in MODELS}
     images = npz[MODELS[0][0]]["images"]
     assert all(np.array_equal(npz[m]["images"], images) for m in npz), "frames differ between checkpoints"
@@ -295,17 +298,17 @@ def draw_model(C, S, y0, header=None):
         ax.set_yticks([])
         for sp in ax.spines.values():
             sp.set_color("#8C8C8C")
-    C.text(0.05, top + 0.12, "4 cameras × 4 frames", va="center", fontsize=SM, color=SUB)
+    C.text(0.05, top + 0.12, "4 cameras × 4 frames, 0.1 s apart", va="center", fontsize=SM, color=SUB)
     gw = 2 * tw + gap
     yh, yc_cmd, bh_in = y0 + 0.6, y0 + 0.2, 0.34
     box2(C, 0.05, yh, gw, bh_in, "ego history: 16 poses, 1.5 s", kind="input", fs_title=SM)
     box2(C, 0.05, yc_cmd, gw, bh_in, f"command: “{S['meta']['nav_text']}”", kind="input", fs_title=SM)
 
     yc = top - th - gap / 2                      # centre line of the model row
-    box2(C, 2.38, yc, 0.8, 0.72, "ViT", "vision\nencoder", kind="frozen")
+    box2(C, 2.38, yc, 0.8, 0.8, "ViT", "vision\nencoder", kind="frozen")
     arrow2(C, (0.05 + gw + 0.04, yc), (2.38, yc))
     lx, lw_, lb, lt = 3.62, 1.35, y0 + 0.03, yc + 0.5
-    box2(C, lx, (lb + lt) / 2, lw_, lt - lb, "language model", "Cosmos-Reason2-8B\n4-bit weights", kind="frozen")
+    box2(C, lx, (lb + lt) / 2, lw_, lt - lb, "language model", "4-bit weights,\n8-bit activations", kind="frozen")
     arrow2(C, (3.18, yc), (lx, yc), "tokens")
     arrow2(C, (0.05 + gw, yh), (lx, yh))
     arrow2(C, (0.05 + gw, yc_cmd), (lx, yc_cmd))
@@ -315,10 +318,10 @@ def draw_model(C, S, y0, header=None):
     C.text(lx + lw_ / 2, lt + 0.06, "writes: “" + " ".join(w[:4]) + "\n" + " ".join(w[4:]) + "”", ha="center", va="bottom",
            fontsize=SM, style="italic", color=SUB, linespacing=1.15)
     ex = 5.55
-    box2(C, ex, yc, 1.3, 0.72, "action expert", "flow matching,\n8 Euler steps", kind="tuned")
+    box2(C, ex, yc, 1.3, 0.8, "action expert", "flow matching,\n8 Euler steps,\n4 evaluations", kind="tuned")
     arrow2(C, (lx + lw_, yc), (ex, yc), "KV cache")
     ux = 7.4
-    box2(C, ux, yc, 0.9, 0.72, "unicycle", "integration", kind="ctrl")
+    box2(C, ux, yc, 0.9, 0.8, "unicycle", "integration\nfrom $v_0$", kind="ctrl")
     arrow2(C, (ex + 1.3, yc), (ux, yc))
     C.text((ex + 1.3 + ux) / 2, yc - 0.06, "64 ×\n(a, κ)", ha="center", va="top", fontsize=SM, color=SUB, linespacing=1.15)
     arrow2(C, (ux + 0.9, yc), (8.52, yc))
@@ -373,15 +376,15 @@ def example_step(tag="model_matrix_golden_6400_full"):
 
 
 def draw_controller(C, E, y0, header=None):
-    """Controller panel with its bottom at y0 (height 3.0)."""
+    """Controller panel with its bottom at y0 (height 3.2)."""
     o, p, v = E["replay"], E["plan"], E["speed_mps"]
     color = MODELS[0][2]
     fv = SM
     if header:
-        C.text(0.05, y0 + 2.95, header, va="center", fontsize=FS, weight="bold")
-    C.text(0.05, y0 + 2.7, "64 waypoints, 0.1 s apart", va="center", fontsize=SM, weight="bold")
-    C.text(0.05, y0 + 2.53, f"{MODELS[0][1]}, route {E['route']}, {3.6 * v:.1f} km/h", va="center", fontsize=fv, color=SUB)
-    ax = C.inset(0.45, y0 + 0.38, 1.35, 2.02)
+        C.text(0.05, y0 + 3.12, header, va="center", fontsize=FS, weight="bold")
+    C.text(0.05, y0 + 2.86, "64 waypoints, 0.1 s apart", va="center", fontsize=SM, weight="bold")
+    C.text(0.05, y0 + 2.68, f"{MODELS[0][1]}, route {E['route']}, {3.6 * v:.1f} km/h", va="center", fontsize=fv, color=SUB)
+    ax = C.inset(0.45, y0 + 0.42, 1.35, 2.1)
     k = o["target_idx"]
     ax.plot(-p[:, 1], p[:, 0], "o", ms=1.7, color=color, zorder=3)
     ax.plot(-p[:k + 1, 1], p[:k + 1, 0], "-", lw=2.2, color=color, alpha=0.4, zorder=2)
@@ -393,7 +396,7 @@ def draw_controller(C, E, y0, header=None):
                                                length_includes_head=True, color="0.3", zorder=4))
     arc = np.linspace(0, -o["alpha_rad"], 30)
     ax.plot(3.6 * np.sin(-arc), 3.6 * np.cos(arc), color="black", lw=1.1)
-    ax.text(-0.15, 3.65, "α", fontsize=SM, ha="right", va="bottom")
+    ax.text(-0.15, 3.65, "α", fontsize=FS, ha="right", va="bottom")
     ax.text(-ty + 0.4, tx, f"$k$ = {k + 1}", fontsize=fv, ha="left", va="center")
     ax.set_xlim(-3.2, 3.2)
     ax.set_ylim(-1.5, 8.5)
@@ -405,27 +408,27 @@ def draw_controller(C, E, y0, header=None):
     ax.set_ylabel("forward (m)", fontsize=SM, labelpad=1)
     ax.tick_params(labelsize=SM)
 
-    ym, pw = y0 + 1.515, 1.3
-    arrow2(C, (1.88, ym), (2.08, ym))
-    box2(C, 2.08, ym, pw, 1.0, "path length", "$s_k$ up to waypoint $k$\n$t_k$ = 0.1$k$ s,  $L$ = $s_{64}$", kind="ctrl")
-    C.text(2.08 + pw / 2, ym - 0.56, f"$L$ = {o['L']:.1f} m", ha="center", va="top", fontsize=fv, color=color)
+    ym, pw = y0 + 1.64, 1.55
+    arrow2(C, (1.88, ym), (2.05, ym))
+    box2(C, 2.05, ym, pw, 1.0, "path length", "$s_k$ from waypoint 1 to $k$\n$t_k$ = 0.1$k$ s,  $L$ = $s_{64}$", kind="ctrl")
+    C.text(2.05 + pw / 2, ym - 0.56, f"$L$ = {o['L']:.1f} m", ha="center", va="top", fontsize=fv, color=color)
     rows = {
-        y0 + 2.25: [("target point", "first $k$ with $s_k$ ≥ $l$\n$l$ = 5 + 0.4$v$\n(turns 5.5 + 0.3$v$)",
-                    f"$l$ = {o['lookahead_m']:.1f} m → $k$ = {k + 1} ({(k + 1) * 0.1:.1f} s)"),
-                   ("heading error α", "angle from the car's\nheading to the target",
-                    f"α = {np.degrees(o['alpha_rad']):.1f}° (to the right)"),
-                   ("steering PID", "$s$ = 1.95α + 0.05ΣαΔ$t$\n+ 0.2Δα/Δ$t$\n|Δ$s$| ≤ 0.1,  |$s$| ≤ 0.8",
-                    f"$s$ = {o['steer_pid']:.2f} → {o['steer_limited']:.2f} (limits)")],
-        y0 + 0.78: [("planned speed", "$v_p$ = $s_k$ / $t_k$\nat the target point",
-                    f"$v_p$ = {o['v_planned_kmh']:.1f} km/h"),
-                   ("target speed $v^*$", "≤ √(2·1.8·$L$), curve limit,\n35 km/h; 0 if the\nstandstill gate holds",
-                    f"$v^*$ = {o['target_speed_kmh']:.1f} km/h (car {3.6 * v:.1f})"),
-                   ("speed PID", "$u$ = 1.0$e$ + 0.05Σ$e$Δ$t$\n$e$ = $v^*$ − $v$\nthrottle ≤ 0.6, or brake",
-                    f"$e$ = {o['speed_error_kmh']:.1f} → $u$ = {o['u']:.1f} → throttle {o['throttle_pid']:.1f}")],
+        y0 + 2.42: [("target point", "first $k$ with $s_k$ ≥ $l$\n$l$ = 5 + 0.4$v$ m\n(turns 5.5 + 0.3$v$),\n$v$ = speed in m/s",
+                     f"$l$ = {o['lookahead_m']:.1f} m → $k$ = {k + 1}"),
+                    ("heading error α", "angle from the car's\nheading to the target\n(in radians)",
+                     f"α = {np.degrees(o['alpha_rad']):.1f}° ({o['alpha_rad']:.3f} rad)"),
+                    ("steering PID", "$s$ = 1.95α + 0.05ΣαΔ$t$\n+ 0.2Δα/Δ$t$, clipped to ±1\nΣ over the last 10 steps\n|Δ$s$| ≤ 0.1 per step, |$s$| ≤ 0.8",
+                     f"$s$ = {o['steer_pid']:.2f} → {o['steer_limited']:.2f} (limits)")],
+        y0 + 0.86: [("planned speed", "$v_p$ = $s_k$ / $t_k$\nat the target point\n(lowered if the plan\nslows within 2.5 s)",
+                     f"$v_p$ = {o['v_planned_kmh']:.1f} km/h"),
+                    ("target speed $v^*$", "≤ 3.6√(2·1.8·$L$) km/h,\ncurve limit, 35 km/h;\n0 if the gate holds",
+                     f"$v^*$ = {o['target_speed_kmh']:.1f} km/h, car {3.6 * v:.1f}"),
+                    ("speed PID", "$u$ = 1.0$e$ + 0.05Σ$e$Δ$t$\nclipped to ±1; Σ: last 10 steps\n$e$ = $v^*$ − $v$ in km/h\nthrottle ≤ 0.6; brake if $u$ < 0",
+                     f"$e$ = {o['speed_error_kmh']:.1f} → $u$ = {o['u']:.1f} → throttle {o['throttle_pid']:.1f}")],
     }
-    x0, gap, bws, bh = 3.68, 0.17, (1.6, 1.75, 2.0), 0.95
+    x0, gap, bws, bh = 3.8, 0.17, (1.3, 1.45, 1.9), 1.12
     for yc, boxes in rows.items():
-        arrow2(C, (2.08 + pw, ym + (0.25 if yc > ym else -0.25)), (x0, yc))
+        arrow2(C, (2.05 + pw, ym + (0.25 if yc > ym else -0.25)), (x0, yc))
         x = x0
         for k_, ((title, rule, val), bw) in enumerate(zip(boxes, bws)):
             box2(C, x, yc, bw, bh, title, rule, kind="ctrl", fs_sub=SM)
@@ -434,12 +437,12 @@ def draw_controller(C, E, y0, header=None):
                 arrow2(C, (x + bw, yc), (x + bw + gap, yc))
             x += bw + gap
         xe = x - gap
-    xs, sw = xe + 0.25, 10.42 - xe - 0.25
-    box2(C, xs, ym, sw, 1.0, "output", "smoothed,\nto CARLA", kind="out")
+    xs, sw = xe + 0.18, 10.43 - xe - 0.18
+    box2(C, xs, ym, sw, 1.5, "output", "gate holds:\nthrottle 0,\nbrake ≥ 0.45\nstarting torque:\nthrottle ≥ 0.35\nsmoothed, to CARLA", kind="out")
     for yc in rows:
-        arrow2(C, (xe, yc), (xs, ym + (0.25 if yc > ym else -0.25)))
+        arrow2(C, (xe, yc), (xs, ym + (0.3 if yc > ym else -0.3)))
     L = E["logged"]
-    C.text(xs + sw / 2, ym - 0.56, f"steer {o['steer']:.2f}\nthrottle {o['throttle']:.2f}\nlogged:\n{L['steer']:.2f}, {L['throttle']:.2f}",
+    C.text(xs + sw / 2, ym - 0.8, f"steer {o['steer']:.2f}\nthrottle {o['throttle']:.2f}\n(logged {L['steer']:.2f}, {L['throttle']:.2f})",
            ha="center", va="top", fontsize=fv, color=color, linespacing=1.15)
 
 
@@ -453,9 +456,9 @@ def controller_values(E):
 # ------------------------------------------------------------------------------------------------ figures
 def fig_merged(S, E=None):
     E = E or example_step()
-    C = Canvas(10.45, 5.78)
-    model = draw_model(C, S, 3.1, header=f"(a) The model at one control step (replay state {STATE})")
-    C.ax.plot([0.05, 10.4], [3.06, 3.06], color="#C8C8C8", lw=0.8)
+    C = Canvas(10.45, 6.0)
+    model = draw_model(C, S, 3.32, header=f"(a) The model (Alpamayo 1.5) at one control step (replay state {STATE})")
+    C.ax.plot([0.05, 10.4], [3.28, 3.28], color="#C8C8C8", lw=0.8)
     draw_controller(C, E, 0.0, header="(b) The controller at every step (20 Hz), on one logged step")
     problems = C.check("figure 1")
     C.fig.savefig(OUT / "figure_1.png", dpi=300, metadata={"Software": None})

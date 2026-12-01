@@ -202,20 +202,25 @@ def replay_agreement(tol=0.01):
     from bridge_controller_targets import replay_commands
     result = {}
     for tag in ("model_matrix_golden_6400_full", "model_matrix_flooded_6400_full"):
-        errs = []
+        errs, speeds = [], []
         for d in sorted((ROOT / "outputs/local_evaluation").glob(f"{tag}_[0-9]*")):
             rows = [json.loads(line) for line in open(d / "predicted_trajectories.jsonl")]
             rows = [r for r in rows if r.get("pred_waypoints") is not None and len(r["pred_waypoints"]) >= 5]
             rep = replay_commands((np.asarray(r["pred_waypoints"], float), float(r["speed"])) for r in rows)
             errs.append(np.abs(np.array([(o["steer"], o["throttle"], o["brake"]) for o in rep])
                                - np.array([(r["steer"], r["throttle"], r["brake"]) for r in rows])))
-        e = np.concatenate(errs)
+            speeds.append(np.array([float(r["speed"]) for r in rows]))
+        e, sp = np.concatenate(errs), np.concatenate(speeds)
+        miss = e >= tol
+        at_rest = {ch: int((miss[:, k] & (sp < 0.1)).sum()) for k, ch in enumerate(("steer", "throttle", "brake"))}
+        n_miss = {ch: int(miss[:, k].sum()) for k, ch in enumerate(("steer", "throttle", "brake"))}
         within = (e < tol).mean(0) * 100
         print(f"replay vs logged commands, {tag}: {len(e)} steps; within {tol} steer {within[0]:.1f} %, throttle {within[1]:.1f} %, "
               f"brake {within[2]:.1f} %, all three {(e < tol).all(1).mean() * 100:.1f} %; median abs diff {np.median(e, 0).round(4).tolist()}")
         result[tag] = {"steps": int(len(e)), "tolerance": tol, "within_pct": {"steer": float(within[0]), "throttle": float(within[1]),
                        "brake": float(within[2]), "all_three": float((e < tol).all(1).mean() * 100)},
-                       "median_abs_diff": [float(x) for x in np.median(e, 0)]}
+                       "median_abs_diff": [float(x) for x in np.median(e, 0)],
+                       "steps_outside_tolerance": n_miss, "of_which_below_0.1_mps": at_rest}
     return result
 
 

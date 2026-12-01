@@ -30,7 +30,17 @@
     3.0465338452350917e-05,
     5.795348679837886e-07,
     0.0
-   ]
+   ],
+   "steps_outside_tolerance": {
+    "steer": 359,
+    "throttle": 3198,
+    "brake": 992
+   },
+   "of_which_below_0.1_mps": {
+    "steer": 285,
+    "throttle": 1325,
+    "brake": 394
+   }
   },
   "model_matrix_flooded_6400_full": {
    "steps": 85544,
@@ -45,7 +55,17 @@
     5.817211600616951e-05,
     7.54892077736713e-08,
     0.0
-   ]
+   ],
+   "steps_outside_tolerance": {
+    "steer": 7697,
+    "throttle": 5171,
+    "brake": 5320
+   },
+   "of_which_below_0.1_mps": {
+    "steer": 7596,
+    "throttle": 3798,
+    "brake": 4783
+   }
   }
  },
  "verdict": "PASS"
