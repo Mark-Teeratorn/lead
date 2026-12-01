@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Figures 1 and 2 of the paper, in the shared style (scripts/paper/figure_style.py).
-
-Figure 1: (a) the model on one real input; (b) the bridge controller on one logged closed-loop step.
-Figure 2: the controller in closed loop over 20 s of a logged run.
+"""Figure 1 of the paper, in the shared style (scripts/paper/figure_style.py): (a) the model on one real input;
+(b) the bridge controller on one logged closed-loop step.
 Everything shown comes from stored data; nothing is generated or drawn by hand except the boxes and arrows.
-Panel (a) uses state 7 of the same-input replay (the "typical state" of Figure 3):
+Panel (a) uses state 7 of the same-input replay (the "typical state" of Figure 2):
   * camera frames and the 16 sampled plans of each 6,400-sample checkpoint: the re-run of the replay
     (/mnt/disk2/r4_sameinput/qualitative/plans/<name>_state7.npz, scripts/evaluation/run_same_input_qualitative.sh);
     the frames are checked against the dataset loader below;
@@ -15,18 +13,14 @@ Panel (a) uses state 7 of the same-input replay (the "typical state" of Figure 3
   * vehicle size and the front camera's calibration: the clip's calibration tables; the camera's height above the road from
     the recording rig (lead2alpa alpamayo_rig.py). The plan is drawn on the picture with the pinhole model of the CARLA
     render, checked against the stored f-theta polynomial (within 2 px), and only above the bonnet.
-Plans are numbered 1-16 by extent L as in Figure 3; panel (a) shows plan 16 of Balanced-6400.
+Plans are numbered 1-16 by extent L as in Figure 2; panel (a) shows plan 16 of Balanced-6400.
 Panel (b) works through one logged closed-loop step of Balanced-6400 (rule in example_step): target point, heading
 error, the two PID controllers of CARLA and the bridge's smoothing, computed with replay_commands in
 scripts/paper/bridge_controller_targets.py. scripts/paper/check_bridge_controller_port.py checks the deterministic part
 against the original lines of the bridge and reports how often the full replay matches the logged commands.
-Figure 2 shows the logged plans, speed, throttle and brake of the first default pass
-(outputs/local_evaluation/<tag>_<route>/predicted_trajectories.jsonl) around the first stop-and-start event of
-Hazard-heavy-6400 by route number (rule in gate_events); the gated steps are recomputed with the same port.
-
 Run with the FlashDrive virtual environment (it has the dataset loader and the processor; CPU only):
   HF_HUB_OFFLINE=1 /home/aimslab/flashdrive/.venv/bin/python scripts/paper/make_pipeline_figures.py
-Writes docs/figures/revision/figure_1.png, figure_2.png and docs/provenance/pipeline_figure_values.json.
+Writes docs/figures/revision/figure_1.png and docs/provenance/pipeline_figure_values.json.
 """
 import contextlib
 import importlib.util
@@ -58,8 +52,9 @@ RIG = Path("/home/aimslab/lead2alpa/lead_integration/scripts/alpamayo/alpamayo_r
 CLOSED_LOOP = ROOT / "outputs/local_evaluation"
 MODELS = [("Golden-6400-Full", "Balanced-6400", "#0072B2"), ("Flooded-6400-Matched-Full", "Hazard-heavy-6400", "#D55E00")]
 import figure_style  # noqa: E402  (scripts/paper is on sys.path above)
-FS = figure_style.FS
-figure_style.apply()
+FS = figure_style.size_for(1)            # text prints at the size of Figure 5's labels
+SM = figure_style.SMALL * FS
+figure_style.apply(FS)
 
 
 # ------------------------------------------------------------------------------------------------ data
@@ -166,7 +161,7 @@ class Canvas:
                                          lw=1.0))
         self.text(x + w / 2, yc, s, ha="center", va="center", fontsize=fs, linespacing=1.3, inside=(x, yc - h / 2, x + w, yc + h / 2))
 
-    def arrow(self, a, b, label=None, fs=FS - 1):
+    def arrow(self, a, b, label=None, fs=SM):
         self.ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=12, color="black", lw=1.0, shrinkA=0, shrinkB=0))
         if label:
             self.text((a[0] + b[0]) / 2, max(a[1], b[1]) + 0.06, label, ha="center", va="bottom", fontsize=fs, linespacing=1.15)
@@ -254,7 +249,7 @@ ARROW = "#3A3A3A"
 SUB = "#3F3F3F"
 
 
-def box2(C, x, yc, w, h, title, sub=None, kind="ctrl", fs_title=FS - 0.8, fs_sub=FS - 1.7, gap=0.03):
+def box2(C, x, yc, w, h, title, sub=None, kind="ctrl", fs_title=FS, fs_sub=SM, gap=0.03):
     """Rounded box with a bold title and smaller detail lines, both centred; style by kind."""
     fc, ec = STYLE[kind]
     C.ax.add_patch(FancyBboxPatch((x, yc - h / 2), w, h, boxstyle="round,pad=0,rounding_size=0.08", fc=fc, ec=ec, lw=1.1, zorder=1))
@@ -269,7 +264,7 @@ def box2(C, x, yc, w, h, title, sub=None, kind="ctrl", fs_title=FS - 0.8, fs_sub
         C.text(x + w / 2, yc, title, ha="center", va="center", fontsize=fs_title, weight="bold", inside=inside)
 
 
-def arrow2(C, a, b, label=None, fs=FS - 1.8, rad=0.0, dy=0.05):
+def arrow2(C, a, b, label=None, fs=SM, rad=0.0, dy=0.05):
     C.ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=11, color=ARROW, lw=1.1, shrinkA=0, shrinkB=0,
                                    connectionstyle=f"arc3,rad={rad}", zorder=2))
     if label:
@@ -280,7 +275,7 @@ def legend_swatches(C, x, y, items):
     for k, (kind, label) in enumerate(items):
         fc, ec = STYLE[kind]
         C.ax.add_patch(FancyBboxPatch((x, y - 0.05), 0.2, 0.12, boxstyle="round,pad=0,rounding_size=0.03", fc=fc, ec=ec, lw=1.0))
-        C.text(x + 0.26, y + 0.01, label, va="center", fontsize=FS - 1.8, color=SUB)
+        C.text(x + 0.26, y + 0.01, label, va="center", fontsize=SM, color=SUB)
         x += 0.26 + 0.075 * len(label) + 0.25
 
 
@@ -288,7 +283,7 @@ def legend_swatches(C, x, y, items):
 def draw_model(C, S, y0, header=None):
     """Model panel with its bottom at y0 (height 2.55)."""
     if header:
-        C.text(0.05, y0 + 2.5, header, va="center", fontsize=FS - 0.5, weight="bold")
+        C.text(0.05, y0 + 2.5, header, va="center", fontsize=FS, weight="bold")
     tw, gap = 1.0, 0.05
     th = tw * 9 / 16
     top = y0 + 2.18
@@ -300,11 +295,11 @@ def draw_model(C, S, y0, header=None):
         ax.set_yticks([])
         for sp in ax.spines.values():
             sp.set_color("#8C8C8C")
-    C.text(0.05, top + 0.12, "4 cameras × 4 frames", va="center", fontsize=FS - 1.5, color=SUB)
+    C.text(0.05, top + 0.12, "4 cameras × 4 frames", va="center", fontsize=SM, color=SUB)
     gw = 2 * tw + gap
     yh, yc_cmd, bh_in = y0 + 0.6, y0 + 0.2, 0.34
-    box2(C, 0.05, yh, gw, bh_in, "ego history: 16 poses, 1.5 s", kind="input", fs_title=FS - 1.6)
-    box2(C, 0.05, yc_cmd, gw, bh_in, f"command: “{S['meta']['nav_text']}”", kind="input", fs_title=FS - 1.6)
+    box2(C, 0.05, yh, gw, bh_in, "ego history: 16 poses, 1.5 s", kind="input", fs_title=SM)
+    box2(C, 0.05, yc_cmd, gw, bh_in, f"command: “{S['meta']['nav_text']}”", kind="input", fs_title=SM)
 
     yc = top - th - gap / 2                      # centre line of the model row
     box2(C, 2.38, yc, 0.8, 0.72, "ViT", "vision\nencoder", kind="frozen")
@@ -318,14 +313,14 @@ def draw_model(C, S, y0, header=None):
     assert all(c == cot for c in S["cots"].values()) and len(cot) == 1, S["cots"]
     w = cot[0].split()
     C.text(lx + lw_ / 2, lt + 0.06, "writes: “" + " ".join(w[:4]) + "\n" + " ".join(w[4:]) + "”", ha="center", va="bottom",
-           fontsize=FS - 1.8, style="italic", color=SUB, linespacing=1.15)
+           fontsize=SM, style="italic", color=SUB, linespacing=1.15)
     ex = 5.55
     box2(C, ex, yc, 1.3, 0.72, "action expert", "flow matching,\n8 Euler steps", kind="tuned")
     arrow2(C, (lx + lw_, yc), (ex, yc), "KV cache")
     ux = 7.4
     box2(C, ux, yc, 0.9, 0.72, "unicycle", "integration", kind="ctrl")
     arrow2(C, (ex + 1.3, yc), (ux, yc))
-    C.text((ex + 1.3 + ux) / 2, yc - 0.06, "64 ×\n(a, κ)", ha="center", va="top", fontsize=FS - 1.8, color=SUB, linespacing=1.15)
+    C.text((ex + 1.3 + ux) / 2, yc - 0.06, "64 ×\n(a, κ)", ha="center", va="top", fontsize=SM, color=SUB, linespacing=1.15)
     arrow2(C, (ux + 0.9, yc), (8.52, yc))
 
     m, name, color = MODELS[0]
@@ -350,8 +345,8 @@ def draw_model(C, S, y0, header=None):
     ax.set_yticks([])
     for sp in ax.spines.values():
         sp.set_color("#8C8C8C")
-    C.text(8.53, yc + ih / 2 + 0.05, "64 waypoints, 0.1 s apart", va="bottom", fontsize=FS - 1.5, weight="bold")
-    C.text(8.53, yc - ih / 2 - 0.05, f"plan 16 of 16, L = {La:.1f} m", va="top", fontsize=FS - 2, color=SUB)
+    C.text(8.53, yc + ih / 2 + 0.05, "64 waypoints, 0.1 s apart", va="bottom", fontsize=SM, weight="bold")
+    C.text(8.53, yc - ih / 2 - 0.05, f"plan 16 of 16, L = {La:.1f} m", va="top", fontsize=SM, color=SUB)
     legend_swatches(C, ex - 0.1, y0 + 0.15, [("frozen", "frozen"), ("tuned", "fine-tuned")])
     return {"plan": f"{name}, plan 16 of 16 (sorted by L)", "L": La, "waypoints_visible": int(seen.sum()), "hood_row": int(hood),
             "max_pinhole_ftheta_px": float(diff[seen].max())}
@@ -381,10 +376,10 @@ def draw_controller(C, E, y0, header=None):
     """Controller panel with its bottom at y0 (height 3.0)."""
     o, p, v = E["replay"], E["plan"], E["speed_mps"]
     color = MODELS[0][2]
-    fv = FS - 2
+    fv = SM
     if header:
-        C.text(0.05, y0 + 2.95, header, va="center", fontsize=FS - 0.5, weight="bold")
-    C.text(0.05, y0 + 2.7, "64 waypoints, 0.1 s apart", va="center", fontsize=FS - 1.5, weight="bold")
+        C.text(0.05, y0 + 2.95, header, va="center", fontsize=FS, weight="bold")
+    C.text(0.05, y0 + 2.7, "64 waypoints, 0.1 s apart", va="center", fontsize=SM, weight="bold")
     C.text(0.05, y0 + 2.53, f"{MODELS[0][1]}, route {E['route']}, {3.6 * v:.1f} km/h", va="center", fontsize=fv, color=SUB)
     ax = C.inset(0.45, y0 + 0.38, 1.35, 2.02)
     k = o["target_idx"]
@@ -398,7 +393,7 @@ def draw_controller(C, E, y0, header=None):
                                                length_includes_head=True, color="0.3", zorder=4))
     arc = np.linspace(0, -o["alpha_rad"], 30)
     ax.plot(3.6 * np.sin(-arc), 3.6 * np.cos(arc), color="black", lw=1.1)
-    ax.text(-0.15, 3.65, "α", fontsize=FS - 1, ha="right", va="bottom")
+    ax.text(-0.15, 3.65, "α", fontsize=SM, ha="right", va="bottom")
     ax.text(-ty + 0.4, tx, f"$k$ = {k + 1}", fontsize=fv, ha="left", va="center")
     ax.set_xlim(-3.2, 3.2)
     ax.set_ylim(-1.5, 8.5)
@@ -406,34 +401,34 @@ def draw_controller(C, E, y0, header=None):
     ax.set_xticks([-3, 0, 3])
     ax.set_xticklabels(["3", "0", "3"])
     ax.set_yticks([0, 4, 8])
-    ax.set_xlabel("left | right (m)", fontsize=FS - 1.5, labelpad=1)
-    ax.set_ylabel("forward (m)", fontsize=FS - 1.5, labelpad=1)
-    ax.tick_params(labelsize=FS - 2)
+    ax.set_xlabel("left | right (m)", fontsize=SM, labelpad=1)
+    ax.set_ylabel("forward (m)", fontsize=SM, labelpad=1)
+    ax.tick_params(labelsize=SM)
 
-    ym, pw = y0 + 1.47, 1.3
+    ym, pw = y0 + 1.515, 1.3
     arrow2(C, (1.88, ym), (2.08, ym))
     box2(C, 2.08, ym, pw, 1.0, "path length", "$s_k$ up to waypoint $k$\n$t_k$ = 0.1$k$ s,  $L$ = $s_{64}$", kind="ctrl")
     C.text(2.08 + pw / 2, ym - 0.56, f"$L$ = {o['L']:.1f} m", ha="center", va="top", fontsize=fv, color=color)
     rows = {
-        y0 + 2.22: [("target point", "first $k$ with $s_k$ ≥ $l$\n$l$ = 5 + 0.4$v$\n(turns: 5.5 + 0.3$v$)",
+        y0 + 2.25: [("target point", "first $k$ with $s_k$ ≥ $l$\n$l$ = 5 + 0.4$v$\n(turns 5.5 + 0.3$v$)",
                     f"$l$ = {o['lookahead_m']:.1f} m → $k$ = {k + 1} ({(k + 1) * 0.1:.1f} s)"),
                    ("heading error α", "angle from the car's\nheading to the target",
                     f"α = {np.degrees(o['alpha_rad']):.1f}° (to the right)"),
-                   ("steering PID", "$s$ = 1.95α + 0.05ΣαΔ$t$ + 0.2Δα/Δ$t$\n|Δ$s$| ≤ 0.1 per step, |$s$| ≤ 0.8",
+                   ("steering PID", "$s$ = 1.95α + 0.05ΣαΔ$t$\n+ 0.2Δα/Δ$t$\n|Δ$s$| ≤ 0.1,  |$s$| ≤ 0.8",
                     f"$s$ = {o['steer_pid']:.2f} → {o['steer_limited']:.2f} (limits)")],
-        y0 + 0.72: [("planned speed", "$v_p$ = $s_k$ / $t_k$\nat the target point",
+        y0 + 0.78: [("planned speed", "$v_p$ = $s_k$ / $t_k$\nat the target point",
                     f"$v_p$ = {o['v_planned_kmh']:.1f} km/h"),
                    ("target speed $v^*$", "≤ √(2·1.8·$L$), curve limit,\n35 km/h; 0 if the\nstandstill gate holds",
                     f"$v^*$ = {o['target_speed_kmh']:.1f} km/h (car {3.6 * v:.1f})"),
-                   ("speed PID", "$u$ = 1.0$e$ + 0.05Σ$e$Δ$t$,  $e$ = $v^*$ − $v$\nthrottle ≤ 0.6, or brake",
+                   ("speed PID", "$u$ = 1.0$e$ + 0.05Σ$e$Δ$t$\n$e$ = $v^*$ − $v$\nthrottle ≤ 0.6, or brake",
                     f"$e$ = {o['speed_error_kmh']:.1f} → $u$ = {o['u']:.1f} → throttle {o['throttle_pid']:.1f}")],
     }
-    x0, gap, bws, bh = 3.68, 0.17, (1.6, 1.75, 2.0), 0.82
+    x0, gap, bws, bh = 3.68, 0.17, (1.6, 1.75, 2.0), 0.95
     for yc, boxes in rows.items():
         arrow2(C, (2.08 + pw, ym + (0.25 if yc > ym else -0.25)), (x0, yc))
         x = x0
         for k_, ((title, rule, val), bw) in enumerate(zip(boxes, bws)):
-            box2(C, x, yc, bw, bh, title, rule, kind="ctrl", fs_sub=FS - 2.2)
+            box2(C, x, yc, bw, bh, title, rule, kind="ctrl", fs_sub=SM)
             C.text(x + bw / 2, yc - bh / 2 - 0.05, val, ha="center", va="top", fontsize=fv, color=color)
             if k_ < len(boxes) - 1:
                 arrow2(C, (x + bw, yc), (x + bw + gap, yc))
@@ -468,101 +463,15 @@ def fig_merged(S, E=None):
     return {"model": model, "controller": controller_values(E), "layout_problems": problems}
 
 
-# ------------------------------------------------------------------------------------------------ figure: closed loop
-def gate_events(tag, min_hold=20, v_drive=2.0, before=100, after=400):
-    """Closed-loop runs of one checkpoint (first default pass), routes in ascending order. A stop-and-start event: the
-    gate holds for at least `min_hold` consecutive steps (1 s at 20 Hz) right after driving above `v_drive` m/s (within
-    `before` steps), and the car drives above `v_drive` again within `after` steps of the release."""
-    dirs = sorted(CLOSED_LOOP.glob(f"{tag}_[0-9]*"), key=lambda p: int(p.name.rsplit("_", 1)[1]))
-    assert len(dirs) == 44, (tag, len(dirs))
-    events, holds, longest = [], 0, 0
-    for d in dirs:
-        rows = [json.loads(line) for line in open(d / "predicted_trajectories.jsonl")]
-        rows = [r for r in rows if r.get("pred_waypoints") is not None and len(r["pred_waypoints"]) >= 5]
-        sp = np.array([r["speed"] for r in rows])
-        g = np.array([controller_targets(r["pred_waypoints"], r["speed"])["gate"] for r in rows])
-        k = 0
-        while k < len(g):
-            if not g[k]:
-                k += 1
-                continue
-            j = k
-            while j < len(g) and g[j]:
-                j += 1
-            holds += 1
-            longest = max(longest, j - k)
-            if j - k >= min_hold and k > 0 and sp[max(0, k - before):k].max() > v_drive and j < len(sp) \
-                    and sp[j:j + after].max() > v_drive:
-                events.append({"route": int(d.name.rsplit("_", 1)[1]), "step": int(rows[k]["step"]), "hold_steps": j - k})
-            k = j
-    return events, holds, longest
-
-
-def fig_closed_loop(S):
-    stats = {}
-    for m, n, c in MODELS:
-        tag = {"Balanced-6400": "model_matrix_golden_6400_full", "Hazard-heavy-6400": "model_matrix_flooded_6400_full"}[n]
-        ev, holds, longest = gate_events(tag)
-        stats[n] = {"tag": tag, "gate_holds": holds, "longest_hold_steps": longest, "events": ev}
-    n, c = MODELS[1][1], MODELS[1][2]
-    e = stats[n]["events"][0]                                       # the first event by route number
-    rows = [json.loads(line) for line in open(CLOSED_LOOP / f"{stats[n]['tag']}_{e['route']}/predicted_trajectories.jsonl")]
-    rows = [r for r in rows if r.get("pred_waypoints") is not None and len(r["pred_waypoints"]) >= 5]
-    t = (np.array([r["step"] for r in rows]) - e["step"]) / 20.0
-    keep = (t >= -5) & (t <= 15)
-    R = [r for r, k in zip(rows, keep) if k]
-    t = t[keep]
-    res = [controller_targets(r["pred_waypoints"], r["speed"]) for r in R]
-    L = np.array([x["L"] for x in res])
-    g = np.array([x["gate"] for x in res])
-    sp = np.array([r["speed"] for r in R])
-    thr = np.array([r["throttle"] for r in R])
-    brk = np.array([r["brake"] for r in R])
-
-    fig, axes = plt.subplots(3, 1, figsize=(10.45, 3.9), sharex=True, gridspec_kw={"hspace": 0.18})
-    for ax in axes:
-        for tt in t[g]:
-            ax.axvspan(tt - 0.025, tt + 0.025, color="0.86", lw=0, zorder=0)
-    top = 15.0
-    axes[0].plot(t[L <= top], L[L <= top], "o", ms=1.8, color=c)
-    axes[0].plot(t[L > top], np.full((L > top).sum(), top - 0.35), "^", ms=2.4, color=c, mew=0)
-    axes[0].axhline(1.5, color="black", ls="--", lw=0.9)
-    axes[0].axhline(2.0, color="black", ls=":", lw=0.9)
-    axes[0].set_ylim(0, top)
-    axes[0].set_ylabel("plan\nextent L (m)")
-    axes[1].plot(t, sp, color="black", lw=1.2)
-    axes[1].set_ylabel("speed\n(m/s)")
-    axes[1].set_ylim(0, None)
-    axes[2].plot(t, thr, color="#009E73", lw=1.2, label="throttle")
-    axes[2].plot(t, brk, color="#CC79A7", lw=1.2, label="brake")
-    axes[2].set_ylim(0, 1)
-    axes[2].set_ylabel("command")
-    axes[2].legend(loc="upper right", frameon=False, ncol=2, fontsize=FS - 1)
-    axes[2].set_xlabel("time from the first step of the stop (s)")
-    axes[2].set_xlim(-5, 15)
-    for ax in axes:
-        ax.tick_params(labelsize=FS - 1)
-    fig.align_ylabels(axes)
-    fig.savefig(OUT / "figure_2.png", dpi=300, bbox_inches="tight", metadata={"Software": None})
-    plt.close(fig)
-    coc = sorted({r.get("coc") for r in R if r.get("coc")})
-    return {"rule": "first stop-and-start event of Hazard-heavy-6400 (first default pass) by route number: gate held >= 1 s "
-                    "right after driving above 2 m/s, then driving above 2 m/s again within 20 s",
-            "event": e, "window_s": [-5, 15], "plans_above_15_m_drawn_at_top": int((L > top).sum()), "gated_steps_in_window": int(g.sum()), "steps_in_window": int(len(g)),
-            "reasoning_in_window": coc[:5], "per_checkpoint": {k: {kk: (vv if kk != "events" else len(vv)) for kk, vv in s.items()}
-                                                               for k, s in stats.items()}}
-
-
 def main():
     S = load_state()
     E = example_step()
     out = {"state": STATE, "clip_id": S["meta"]["clip_id"], "scenario": S["meta"]["scenario"], "speed_mps": S["speed"],
            "nav_text": S["meta"]["nav_text"], "reasoning": S["cots"], "tokens": S["tokens"], "vehicle": S["vehicle"],
            "camera": S["camera"], "history_max_abs_xy_m": float(np.abs(S["history"][:, :2]).max()),
-           "figure_1": fig_merged(S, E), "figure_2": fig_closed_loop(S)}
+           "figure_1": fig_merged(S, E)}
     VALUES.write_text(json.dumps(out, indent=1, ensure_ascii=False, default=float) + "\n")
-    for k in ("figure_1", "figure_2"):
-        print(k, "layout problems:", out[k].get("layout_problems", "n/a"))
+    print("figure_1 layout problems:", out["figure_1"]["layout_problems"])
 
 
 if __name__ == "__main__":

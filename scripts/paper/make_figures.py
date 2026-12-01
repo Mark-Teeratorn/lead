@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Generate revision figures (PNG, 300 dpi) into docs/figures/revision/, in the shared style of scripts/paper/figure_style.py.
-Figures 1 and 2 (pipeline, controller in closed loop) come from make_pipeline_figures.py, Figure 3 from
-make_qualitative_figure.py.
+Figure 1 (pipeline) comes from make_pipeline_figures.py, Figure 2 from make_qualitative_figure.py. Fonts are sized so
+that every figure prints its text at the same size in the IEEE Access PDF (figure_style.size_for).
 
 Second series (checkpoints loaded in full; main text):
-figure_4.png   fig_full_extent_cdf: empirical CDFs of the predicted extent L (Balanced-6400 = golden_6400, Hazard-heavy-6400 = flooded_6400, Decoupling-6400, Base-Rerun)
-figure_5.png   fig_full_paired_plans: per-route share of near-stationary plans, mean of the two passes (dumbbell)
-figure_6.png   fig_full_by_controller: checkpoint x controller standstill, split into blocked time and the rest
+figure_3.png   fig_full_extent_cdf: empirical CDFs of the predicted extent L (Balanced-6400 = golden_6400, Hazard-heavy-6400 = flooded_6400, Decoupling-6400, Base-Rerun)
+figure_4.png   fig_full_paired_plans: per-route share of near-stationary plans, mean of the two passes (dumbbell)
+figure_5.png   fig_full_by_controller: checkpoint x controller standstill, split into blocked time and the rest
 First series (partly loaded models; supplement):
 figure_S1.png  fig_paired_standstill: per-route standstill dumbbell (Golden-6400 vs Flooded-6400-Matched)
 figure_S2.png  fig_extent_cdf: empirical CDFs of predicted trajectory extent L
@@ -219,6 +219,8 @@ def load_full():
 
 
 def fig_full_extent_cdf(arms):
+    figure_style.apply(figure_style.size_for(3))
+    sm = figure_style.SMALL * plt.rcParams["font.size"]
     fig, ax = plt.subplots(figsize=(6.5, 4.2))
     for keys, name, c, ls in ((("G1", "G2"), "Balanced-6400", C_GOLD, "-"), (("F1", "F2"), "Hazard-heavy-6400", C_FLOOD, "-"),
                               (("D",), "Decoupling-6400", C_DEC, "-"), (("B",), "Base-Rerun", C_BASE, "--")):
@@ -228,17 +230,19 @@ def fig_full_extent_cdf(arms):
         ax.step(L, np.arange(1, len(L) + 1) / len(L), where="post", color=c, lw=1.8, ls=ls, label=f"{name} (n={len(L):,} steps)")
     for x, lab, ha in ((0.64, "0.64 m", "right"), (1.5, "1.5 m", "right"), (2.0, "2.0 m", "left")):
         ax.axvline(x, color="0.4", ls=":", lw=1)
-        ax.text(x, 1.02, lab, ha=ha, va="bottom", fontsize=9, color="0.25", transform=ax.get_xaxis_transform())
+        ax.text(x, 1.02, lab, ha=ha, va="bottom", fontsize=sm, color="0.25", transform=ax.get_xaxis_transform())
     ax.set_xscale("log")
     ax.set_xlim(0.1, 100)
     ax.set_ylim(0, 1)
     ax.set_xlabel("Predicted trajectory extent L (m)")
     ax.set_ylabel("Cumulative fraction of steps")
-    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.97), frameon=False, fontsize=9.5)
-    save(fig, "figure_4.png")
+    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.97), frameon=False, fontsize=sm)
+    save(fig, "figure_3.png")
 
 
 def fig_full_paired_plans(arms):
+    figure_style.apply(figure_style.size_for(4))
+    sm = figure_style.SMALL * plt.rcParams["font.size"]
     import paper_reanalysis as pr
     fn = pr.T_METRICS["plan_rate_L<1.5_pct"]
     routes = list(CANONICAL_44)
@@ -260,15 +264,17 @@ def fig_full_paired_plans(arms):
     tuning = {str(r) for r in json.loads(MANIFEST.read_text())["H"]["tuning_routes_union"]}
     labels = [r + ("*" if r in OVERLAP_7 else "") + ("\u2020" if r in tuning else "") for r in routes]
     ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=8)
+    ax.set_yticklabels(labels, fontsize=sm)
     ax.set_ylim(-0.8, len(routes) - 0.2)
     ax.set_xlabel("Near-stationary plans, L < 1.5 m\n(% of route steps, mean of two passes)")
     ax.set_ylabel("Route")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False)
-    save(fig, "figure_5.png")
+    save(fig, "figure_4.png")
 
 
 def fig_full_by_controller(arms):
+    figure_style.apply(figure_style.size_for(5))
+    sm = figure_style.SMALL * plt.rcParams["font.size"]
     import paper_reanalysis as pr
     ss, blk = pr.RUN_METRICS["standstill_pct"], pr.u_metrics()["time_blocked_pct"]
     val = lambda keys, fn: np.mean([[fn(arms[k][r]) for r in CANONICAL_44] for k in keys], axis=0)
@@ -288,8 +294,8 @@ def fig_full_by_controller(arms):
     ax.set_xticks(x)
     ax.set_xticklabels(["Default controller\n(mean of two passes)", "Gate-off controller\n(one pass)"])
     ax.set_ylabel("Standstill time (% of route steps)")
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.14), ncol=3, fontsize=9.5, columnspacing=1.2, handlelength=1.6)
-    save(fig, "figure_6.png")
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.14), ncol=3, fontsize=sm, columnspacing=1.2, handlelength=1.6)
+    save(fig, "figure_5.png")
 
 
 def main():
@@ -300,6 +306,7 @@ def main():
         fig_full_paired_plans(arms)
         fig_full_by_controller(arms)
     if series in ("first", "all"):
+        figure_style.apply()
         g = load_model_data(MODEL_PREFIXES[NAME_G])
         f = load_model_data(MODEL_PREFIXES[NAME_F])
         fig_paired_standstill(g, f)

@@ -12,7 +12,7 @@ Input: the files written by scripts/evaluation/run_same_input_qualitative.sh (pl
 of the re-run) and the stored replays in outputs/same_input (plan lengths of the original replay). The plan
 lengths of the re-run are compared with the stored ones; the comparison is printed and written next to the figure.
 
-Usage: python3 scripts/paper/make_qualitative_figure.py [--plans-dir DIR] [--out docs/figures/revision/figure_3.png]
+Usage: python3 scripts/paper/make_qualitative_figure.py [--plans-dir DIR] [--out docs/figures/revision/figure_2.png]
 """
 import argparse
 import json
@@ -34,7 +34,7 @@ FRONT_CAMERA_INDEX = 1   # front wide camera of the model's camera rig (checked 
 DISPLAY_GAMMA = {120: 0.6}   # night scene: frame brightened for print only (stated in the caption); the model input is unchanged
 sys.path.insert(0, str(ROOT / "scripts/paper"))
 import figure_style  # noqa: E402
-figure_style.apply()
+figure_style.apply(figure_style.size_for(2))
 
 
 def extent(xyz):
@@ -84,7 +84,7 @@ def selection_check():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--plans-dir", default="/mnt/disk2/r4_sameinput/qualitative/plans")
-    ap.add_argument("--out", default=str(ROOT / "docs/figures/revision/figure_3.png"))
+    ap.add_argument("--out", default=str(ROOT / "docs/figures/revision/figure_2.png"))
     a = ap.parse_args()
     pd = Path(a.plans_dir)
     fig, axes = plt.subplots(len(STATES), 4, figsize=(13.0, 6.2), gridspec_kw={"width_ratios": [1.6, 1, 1, 1], "hspace": 0.45, "wspace": 0.3})
@@ -111,8 +111,7 @@ def main():
         ax.set_xticks([]), ax.set_yticks([])
         for s in ax.spines.values():
             s.set_visible(False)
-        figure_style.title(ax, f"{panel} (state {state})", f"{meta['scenario']}\nspeed {meta['speed_mps']:.2f} m/s, \"{meta['nav_text']}\"",
-                           fs=9.5)
+        figure_style.title(ax, f"{panel} (state {state})", f"{meta['scenario']}\nspeed {meta['speed_mps']:.2f} m/s, \"{meta['nav_text']}\"")
         for col, (name, label, colour) in enumerate(EXPERTS, start=1):
             _, L, _ = plans[name]
             ax = axes[row, col]
@@ -127,7 +126,7 @@ def main():
             ax.set_xlim(0.2, len(Ls) + 0.8), ax.set_ylim(0, top)
             ax.set_xticks([1, 4, 8, 12, 16])
             n_stay = int(stay.sum())
-            figure_style.title(ax, label, f"{n_stay} of {len(L)} stay put, median $L$ = {np.median(L):.2f} m", color=colour, fs=9.5)
+            figure_style.title(ax, label, f"{n_stay} of {len(L)} stay put, median $L$ = {np.median(L):.2f} m", color=colour)
             if row == len(STATES) - 1:
                 ax.set_xlabel("sampled plan (sorted by $L$)")
             if col == 1:

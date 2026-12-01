@@ -109,41 +109,5 @@
    }
   },
   "layout_problems": []
- },
- "figure_2": {
-  "rule": "first stop-and-start event of Hazard-heavy-6400 (first default pass) by route number: gate held >= 1 s right after driving above 2 m/s, then driving above 2 m/s again within 20 s",
-  "event": {
-   "route": 2144,
-   "step": 114,
-   "hold_steps": 20
-  },
-  "window_s": [
-   -5,
-   15
-  ],
-  "plans_above_15_m_drawn_at_top": 166,
-  "gated_steps_in_window": 119,
-  "steps_in_window": 401,
-  "reasoning_in_window": [
-   "<|answer_end|><|im_end|><|answer_end|><|im_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|><|answer_end|> accurate<|answer_end|> traveling in-lane due to clear path ahead",
-   "Accelerate to maintain a safe distance behind the lead vehicle",
-   "Accelerate to maintain distance from the lead vehicle ahead",
-   "Accelerate to proceed through the intersection since the straight traffic light is green",
-   "Accelerate to proceed through the intersection since the straight traffic light turns green"
-  ],
-  "per_checkpoint": {
-   "Balanced-6400": {
-    "tag": "model_matrix_golden_6400_full",
-    "gate_holds": 945,
-    "longest_hold_steps": 14,
-    "events": 0
-   },
-   "Hazard-heavy-6400": {
-    "tag": "model_matrix_flooded_6400_full",
-    "gate_holds": 8915,
-    "longest_hold_steps": 80,
-    "events": 3
-   }
-  }
  }
 }
