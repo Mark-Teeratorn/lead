@@ -96,6 +96,8 @@ Table S2: Collision events of `Balanced-6400` and `Hazard-heavy-6400` on the rou
 
 ## S4.3 Same-Input Replay: Protocol, Secondary Contrasts and Reproducibility
 
+Pre-specification. We fixed the comparison of Section 4.2 in writing before any inference of a preliminary replay. We fixed the statistic reported there and its reading after that preliminary replay, with its outcome known, and before any of the runs of Section 4.2. The reading: a negative difference with an interval below zero counts as a difference between the two experts on identical inputs, for low-speed states reached by the demonstrator, and an interval that includes zero as no shown difference.
+
 This section gives the detail of the same-input replay of Section 4.2. The record of its pre-specification is in Section S4.1.
 
 Protocol. We replayed recorded states through the engine of the model server, one expert per process. The states are the 384 samples of the shared validation split with a speed of 0.5 m/s or less (67 clips from 31 source logs); the split is held out by route from every training set. For each state the engine received the frame window 0.1 s earlier and then the window of the state itself, as in streaming deployment, on a fresh stream, and returned 16 sampled plans. The random seed was fixed per state and was the same for every expert. The outcome is the stay-put share, the share of the 16 plans with $L < 0.64$ m. States of one source log are dependent, so the share is averaged within each log and the experts are compared over the 31 logs with the paired statistics of Section 4.1.
