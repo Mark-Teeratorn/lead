@@ -1,0 +1,21 @@
+{
+ "label": "post hoc, descriptive; blocked steps with a logged plan under 2.0 m",
+ "tags": {
+  "Balanced-6400 first pass": "model_matrix_golden_6400_full",
+  "Balanced-6400 second pass": "model_matrix_golden_6400_run2_full"
+ },
+ "Balanced-6400 first pass": {
+  "blocked_steps": 10460,
+  "short_plan_steps": 239,
+  "short_plan_share_pct": 2.2848948374760996,
+  "single_short_plan_between_long_ones": 228,
+  "min_logged_throttle_at_short_plan_steps": 0.35436099767684937
+ },
+ "Balanced-6400 second pass": {
+  "blocked_steps": 13544,
+  "short_plan_steps": 43,
+  "short_plan_share_pct": 0.3174837566450089,
+  "single_short_plan_between_long_ones": 41,
+  "min_logged_throttle_at_short_plan_steps": 0.35424911975860596
+ }
+}
