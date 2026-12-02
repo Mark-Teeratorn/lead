@@ -48,7 +48,7 @@ ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 # defined after its first citation ends up one or two pages after its section. hoist_floats moves each float block to
 # just before the paragraph that first cites it, plus HOIST_EXTRA[name] paragraphs further back (never across a
 # \section). Text and float order are unchanged; only where the float is defined in the .tex moves.
-HOIST_EXTRA = {"Table 7": 2, "Table 8": 7}   # tuned on the built PDF: defined in the subsection before, so they print on the page that cites them
+HOIST_EXTRA = {"Table 6": 3, "Table 7": 2, "Table 8": 9}   # tuned on the built PDF: defined in the subsection before, so they print on the page that cites them
 FLOAT_RE = re.compile(r"\\begin\{(table\*|figure\*?)\}\[!t\].*?\\end\{\1\}", re.S)
 
 
@@ -70,6 +70,7 @@ def hoist_floats(body):
     for blk, kind in blocks:
         counters[kind] += 1
         named.append((f"{kind} {counters[kind]}", blk))
+    last_end = {}
     for name, blk in named:
         body = body.replace("\n" + blk + "\n", "\n", 1)
         cites = first_cites(FLOAT_RE.sub(lambda m: " " * len(m.group()), body))   # captions do not count as citations
@@ -81,7 +82,11 @@ def hoist_floats(body):
             if "\\section{" in body[prev:pos]:
                 break
             pos = prev
+        floor = last_end.get(name.split()[0], 0)       # never before the previous float of the same kind: LaTeX numbers
+        if pos < floor:                                 # floats in the order they are defined
+            pos = floor
         body = body[:pos] + blk + "\n\n" + body[pos:]
+        last_end[name.split()[0]] = pos + len(blk) + 2
     return body
 
 

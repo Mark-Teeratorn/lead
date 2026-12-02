@@ -42,6 +42,17 @@ def main():
         bad += problems
         print(f"{name}: {pages} pages | errors {errors} | undefined refs {undefined} | float too large {too_large} | "
               f"overfull {overfull} | literal markdown {len(md)} {sorted(set(md))[:5] if md else ''} | biography placeholders {bios}")
+        # printed table/figure numbers must match the source: caption n of the PDF starts like caption n of the source
+        src = (ROOT / ("docs/manuscript_supplement.txt" if "supplement" in name else "docs/manuscript_revision_draft.txt")).read_text()
+        for kind, src_re, pdf_re in (("Table", r"^Table (S?\d+): (.{25})", r"^\s*(?:TABLE|Table) (S?\d+)[.:]\s+(.{25})"),
+                                     ("Figure", r"^\[\[FIGURE (S?\d+): (.{25})", r"^\s*(?:FIGURE|Figure) (S?\d+)[.:]\s+(.{25})")):
+            want = {n: re.sub(r"[`*$\s]", "", c)[:15] for n, c in re.findall(src_re, src, re.M)}
+            got = {n: re.sub(r"[`*$\s]", "", c)[:15] for n, c in re.findall(pdf_re, text, re.M)}
+            wrong = sorted(n for n in want if n in got and got[n] != want[n])
+            missing = sorted(set(want) - set(got))
+            if wrong or missing:
+                bad += len(wrong) + len(missing)
+                print(f"   {kind} numbering: wrong {wrong} missing {missing}")
         if "IEEE" in name:
             intro_end = next((p for p in range(1, 6) if "RELATED WORK" in pdf_text(stem.with_suffix(".pdf"), p, p)), None)
             print(f"   Related Work starts on page {intro_end}, so the introduction ends on that page (required: page 2)")
