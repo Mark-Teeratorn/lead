@@ -195,7 +195,7 @@ def build(txt_path, out_dir=OUT_DIR):
         body,
         "",
         "\\section*{Acknowledgment}",
-        authors.AI_DISCLOSURE + " " + pend + "funding, and data and code availability]]}",
+        authors.AI_DISCLOSURE,
         "",
         biblio,
         "",
