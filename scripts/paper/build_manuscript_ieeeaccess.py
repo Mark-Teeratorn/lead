@@ -44,6 +44,47 @@ DISPLAY_SPLITS = [
 ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 
 
+# Two-column floats are never set on the page where they are defined, and each page takes few of them, so a float
+# defined after its first citation ends up one or two pages after its section. hoist_floats moves each float block to
+# just before the paragraph that first cites it, plus HOIST_EXTRA[name] paragraphs further back (never across a
+# \section). Text and float order are unchanged; only where the float is defined in the .tex moves.
+HOIST_EXTRA = {"Table 7": 2, "Table 8": 7}   # tuned on the built PDF: defined in the subsection before, so they print on the page that cites them
+FLOAT_RE = re.compile(r"\\begin\{(table\*|figure\*?)\}\[!t\].*?\\end\{\1\}", re.S)
+
+
+def first_cites(text):
+    out = {}
+    for m in re.finditer(r"\b(Table|Figure)s?\s+(\d+)[a-z]?((?:,\s*\d+[a-z]?)*(?:,?\s+and\s+\d+[a-z]?)?)", text):
+        for n in [m.group(2)] + re.findall(r"\d+", m.group(3)):
+            out.setdefault(f"{m.group(1)} {n}", m.start())
+    return out
+
+
+def hoist_floats(body):
+    blocks = []
+    for m in FLOAT_RE.finditer(body):
+        kind = "Table" if m.group(1).startswith("table") else "Figure"
+        blocks.append((m.group(), kind))
+    counters = {"Table": 0, "Figure": 0}
+    named = []
+    for blk, kind in blocks:
+        counters[kind] += 1
+        named.append((f"{kind} {counters[kind]}", blk))
+    for name, blk in named:
+        body = body.replace("\n" + blk + "\n", "\n", 1)
+        cites = first_cites(FLOAT_RE.sub(lambda m: " " * len(m.group()), body))   # captions do not count as citations
+        if name not in cites:
+            raise SystemExit(f"{name} is never cited")
+        pos = body.rfind("\n\n", 0, cites[name]) + 1        # start of the citing paragraph
+        for _ in range(HOIST_EXTRA.get(name, 0)):
+            prev = body.rfind("\n\n", 0, pos - 1) + 1
+            if "\\section{" in body[prev:pos]:
+                break
+            pos = prev
+        body = body[:pos] + blk + "\n\n" + body[pos:]
+    return body
+
+
 def ieee_section(num):
     """'3' -> 'III', '3.4' -> 'III-D'."""
     parts = num.split(".")
@@ -137,6 +178,7 @@ def build(txt_path, out_dir=OUT_DIR):
     body = re.sub(r"\\begin\{figure\}\[htbp\]\n\\centering\n\\includegraphics\[([^\]]*)\]\{([^}]*)\}\n(\\caption\{.*?\})\n\\end\{figure\}",
                   fig, body, flags=re.S)
     body = body.replace("\\maketitle", "").strip("\n")
+    body = hoist_floats(body)
     body = body.replace("\\texttt{", "\\code{")
     # display equations that are too wide for one column: broken over two lines
     for old, new in DISPLAY_SPLITS:
