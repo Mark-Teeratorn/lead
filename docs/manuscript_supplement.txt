@@ -96,6 +96,8 @@ Table S2: Collision events of `Balanced-6400` and `Hazard-heavy-6400` on the rou
 
 ## S4.3 Same-Input Replay: Protocol, Secondary Contrasts and Reproducibility
 
+Intervals of the contrasts with `Base` in Section 4.2: `Balanced-6400` minus `Base` −2.92 pp, CI [−4.60, −1.95]; `Hazard-heavy-6400` minus `Base` +14.33 pp, CI [9.46, 20.62].
+
 Pre-specification. We fixed the comparison of Section 4.2 in writing before any inference of a preliminary replay. We fixed the statistic reported there and its reading after that preliminary replay, with its outcome known, and before any of the runs of Section 4.2. The reading: a negative difference with an interval below zero counts as a difference between the two experts on identical inputs, for low-speed states reached by the demonstrator, and an interval that includes zero as no shown difference.
 
 This section gives the detail of the same-input replay of Section 4.2. The record of its pre-specification is in Section S4.1.
@@ -150,6 +152,8 @@ Faster is not the same as better. With Driving Scores that did not differ signif
 
 ## S4.7 The Runs without the Standstill Gate: Further Results
 
+Interval of the reference quantity of Section 4.4: the change in the difference between the two default passes, with no change of controller, was +0.30 pp, CI [−8.75, 9.62].
+
 Exploratory, one pass per checkpoint. This section gives the detail of Section 4.4; Table 6 holds the values of all measures.
 
 Protocol. We fixed the reading in advance: without the gate the controller still tracks the planned speed, so a difference that persists supports an origin in the plans, and a difference that shrinks toward the noise reference, the difference between the two default passes, indicates that the gate amplifies it. We fixed the script of the analysis before any value was computed. One route in each run was scored at its second launch under the rerun rule, after a first attempt without a score.
@@ -176,11 +180,15 @@ Outcomes. Against `Hazard-heavy-6400` the route completion of `Decoupling-6400` 
 
 ## S4.9 The Fine-Tuned Checkpoints against the Unadapted Policy: Further Results
 
+Intervals of the standstill contrasts of Section 4.6: `Balanced-6400` minus `Base-Rerun` −12.27 pp, CI [−21.55, −3.85]; `Hazard-heavy-6400` minus `Base-Rerun` +11.27 pp, CI [1.00, 20.86].
+
 Post hoc, without a decision rule. This section gives the detail of Section 4.6. `Base-Rerun` returned a near-stationary plan in 13.24 % of steps (mean of per-route shares; Figure 3 shows the pooled distribution).
 
 Driving Score and its components. The Driving Score of `Balanced-6400` over both passes was 51.52 against 42.60 (+8.92 points, CI [0.96, 18.04], p = 0.058). In the first pass alone the difference was +11.42 (CI [2.83, 21.62]) and in the second +6.41 (CI [−2.07, 15.89]). Its route completion did not differ from that of `Base-Rerun` (−0.68 pp, CI [−10.02, 8.51]); the difference in score came with fewer collision events per route (0.73 against 1.11; −0.39, CI [−0.78, −0.09]) and with more blocked time (+13.93 pp, CI [7.37, 23.77]). For `Hazard-heavy-6400` the Driving Score difference had an interval that includes zero (+4.95, CI [−5.26, 14.44]), with fewer collision events per route (−0.62, CI [−1.00, −0.31]) and a route completion that was not detectably lower (−7.52 pp, CI [−17.59, 2.32]). `Decoupling-6400`, with one pass, had a Driving Score difference of +5.09 (CI [−4.73, 15.00]).
 
 ## S4.10 Motion-History Swap Test: Protocol, Outcome Classes and Further Results
+
+Interval of W-b in Section 4.7: −44.76 pp, CI [−50.51, −36.42], p = 0.031.
 
 Exploratory. This section gives the detail of Section 4.7. The record of its pre-specification is in Section S4.1.
 
