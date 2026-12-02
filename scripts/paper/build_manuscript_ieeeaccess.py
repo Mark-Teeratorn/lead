@@ -94,6 +94,7 @@ def biographies(pend):
 def build(txt_path, out_dir=OUT_DIR):
     out_dir = Path(out_dir)
     with tempfile.TemporaryDirectory() as tmp:
+        bm.BREAK_LONG_TABLES = False   # two columns: tables stay full-width floats
         bm.build(txt_path, tmp)
         src = (Path(tmp) / "manuscript.tex").read_text(encoding="utf-8")
         (out_dir / "figures").mkdir(parents=True, exist_ok=True)

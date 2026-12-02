@@ -157,8 +157,15 @@ def add_math_or_code_segment(paragraph, text: str, size_pt=12, bold=False):
                     r = paragraph.add_run(sp[1:-1])
                     set_run_font(r, size_pt=size_pt, bold=bold)
                 else:
-                    r = paragraph.add_run(sp)
-                    set_run_font(r, size_pt=size_pt, bold=bold)
+                    for ip in re.split(r"((?<![\w*])\*(?!\*)(?=\S)[^*\n]+?(?<=\S)\*(?![\w*]))", sp):
+                        if not ip:
+                            continue
+                        if ip.startswith("*") and ip.endswith("*") and len(ip) > 2:
+                            r = paragraph.add_run(ip[1:-1])
+                            set_run_font(r, size_pt=size_pt, bold=bold, italic=True)
+                        else:
+                            r = paragraph.add_run(ip)
+                            set_run_font(r, size_pt=size_pt, bold=bold)
 
 
 def add_formatted_text_and_math(paragraph, text: str, size_pt=12, default_bold=False):

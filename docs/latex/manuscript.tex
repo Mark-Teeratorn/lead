@@ -12,7 +12,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{booktabs,tabularx,rotating}
+\usepackage{booktabs,tabularx,rotating,xltabular}
 \usepackage{xcolor}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
@@ -182,13 +182,19 @@ Pre-specification. (i) The tests of the first pass (F1, F2) and the repeat rule 
 
 Statistical analysis. Table 2 defines the measures. Differences are paired over the 44 routes, or over the number of routes given with a result, and are \texttt{Balanced\mbox{-}6400} minus \texttt{Hazard\mbox{-}heavy\mbox{-}6400} unless stated otherwise. Tests are two-sided Wilcoxon signed-rank tests, and intervals (CI) are two-sided 95 \% bias-corrected and accelerated (BCa) bootstrap intervals for the mean paired difference; for blocked time, which is zero on most routes, an exact sign-flip permutation test is also given. Differences in percentages are in percentage points (pp). The primary tests are F1 and F2 on the first pass of the main pair, and R1 to R3 on its second pass (Section 4.3). The same-input replay, the run without the gate, the decoupling checkpoint and the history-swap test each have a reading fixed before their runs; Table 3 lists every test and reading with its status. A test is met when the difference has the stated sign, its interval excludes zero and p \ensuremath{<} 0.05; F2 has its own criterion (Section 4.3). F1 and F2, and R2 and R3, are Holm-adjusted in pairs, and for them only the adjusted p is reported; all other p-values are unadjusted. Claims of a difference rest on the interval, and where the rank test disagrees we note it. All other comparisons are descriptive, and post hoc or exploratory analyses are marked in the section title or at the start of the paragraph. Each condition is one trained checkpoint (seed 42), so every test compares two specific checkpoints across routes and says nothing about variation between training runs.
 
-\begin{table}[htbp]
-\small
-\caption{The measures used in this paper: what each counts, at which level, and where it is defined.}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X}
+{\small
+\begin{xltabular}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X}
+\caption{The measures used in this paper: what each counts, at which level, and where it is defined.}\\
 \toprule
 \textbf{Measure} & \textbf{Definition} & \textbf{Level} & \textbf{Defined in} \\
 \midrule
+\endfirsthead
+\toprule
+\textbf{Measure} & \textbf{Definition} & \textbf{Level} & \textbf{Defined in} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 Plan extent $L$ & Planar path length of the 64 predicted waypoints, from the first to the last; integrated from the current speed & Plan & Section 3.1 \\
 Near-stationary plan & $L < 1.5$ m (the gate's first clause); share of all logged steps (tests F1 and R1) & Plan & Section 4.3 \\
 Stay-put plan & $L < 0.64$ m, a planned mean speed below 0.1 m/s; at \ensuremath{\leq} 0.5 m/s or at rest (\ensuremath{<} 0.1 m/s) & Plan & Sections 3.2 and 4.2 \\
@@ -201,17 +207,21 @@ Collision event & Leaderboard collision records merged by actor & Outcome & Sect
 Driving Score, route completion & Leaderboard scores per route & Outcome & \cite{ref22} \\
 Success Rate & Share of routes completed without an infraction other than a minimum-speed record (definition of the Bench2Drive tool) & Outcome, descriptive & Supplementary Section S4.4 \\
 Driving Efficiency & Ego speed as a percentage of the speed of the surrounding traffic, at 20 checkpoints per route; definition of the Bench2Drive tool \cite{ref22} & Outcome, post hoc & Section 4.3 \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\end{xltabular}}
 
-\begin{table}[htbp]
-\small
-\caption{Every test and reading of this paper, with its status. Differences are \texttt{Balanced\mbox{-}6400} minus \texttt{Hazard\mbox{-}heavy\mbox{-}6400} unless stated. "Met" means: the difference has the stated sign, its 95 \% BCa interval excludes zero and the Wilcoxon p is below 0.05 (F2 has its own criterion). All other comparisons are descriptive, post hoc or exploratory, as labelled.}
-\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+{\small
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\caption{Every test and reading of this paper, with its status. Differences are \texttt{Balanced\mbox{-}6400} minus \texttt{Hazard\mbox{-}heavy\mbox{-}6400} unless stated. "Met" means: the difference has the stated sign, its 95 \% BCa interval excludes zero and the Wilcoxon p is below 0.05 (F2 has its own criterion). All other comparisons are descriptive, post hoc or exploratory, as labelled.}\\
 \toprule
 \textbf{Name} & \textbf{Data} & \textbf{Measure} & \textbf{Counts as met, or reading} & \textbf{Status} \\
 \midrule
+\endfirsthead
+\toprule
+\textbf{Name} & \textbf{Data} & \textbf{Measure} & \textbf{Counts as met, or reading} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 F1 & First pass, 44 routes & Share of steps with a near-stationary plan ($L < 1.5$ m) & Negative, interval below zero and p \ensuremath{<} 0.05; Holm-adjusted with F2 & Primary, fixed before the runs \\
 F2 & First pass, 44 routes & Standstill time & Strong result if the interval lies below zero and the estimate is \ensuremath{-}4.0 pp or lower; Holm-adjusted with F1 & Primary, fixed before the runs \\
 R1 & Second pass alone & Near-stationary plans & Sign of the first pass and met & Repeat test, fixed before the runs \\
@@ -223,9 +233,7 @@ Decoupling, plans & One pass of Decoupling-6400 & Near-stationary plans against 
 Decoupling, remedy & One pass of Decoupling-6400 & Plans, blocked time and Driving Score against Hazard-heavy-6400 & Candidate remedy only if fewer near-stationary plans, no more blocked time and no lower Driving Score, each by its interval & Reading fixed before the runs \\
 W-a & History swap, 8 routes & Share of plans that hold speed, moving minus true history & Interval excluding zero: the controls depend on the ego history; stay-put plans tied to a history that reports rest only if the share is lower & Exploratory, reading fixed before the runs (Supplementary Section S4.10) \\
 Collision wording & Both passes & Collision events per route & One checkpoint is said to have more collisions only if the interval of the two-pass difference excludes zero & Wording rule fixed before the runs \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\end{xltabular}}
 
 \subsection{Same-Input Replay}
 
@@ -394,9 +402,9 @@ Did fine-tuning raise the benchmark score? For \texttt{Balanced\mbox{-}6400} the
 
 \subsection{Motion-History Swap Test (Exploratory)}
 
-Protocol. The usual account of the inertia problem is that a stay-put plan follows the policy's own speed or recent motion and not the scene \cite{ref5,ref7,ref9}. In this exploratory test we replaced the ego history of Section 3.1, the only non-visual motion input of the model, on about one step in five and read the plan that the model returned, without acting on it. On a step at 0.5 m/s or less the history was replaced by a *moving history*, a straight line behind the vehicle at a constant 4.0 m/s; the camera frames and the navigation command were unchanged. We ran \texttt{Hazard\mbox{-}heavy\mbox{-}6400} and \texttt{Balanced\mbox{-}6400} once each on eight routes. The outcomes were fixed before any run with a replaced history existed; a preliminary evaluation with this test preceded the runs reported here (Table 3).
+Protocol. The usual account of the inertia problem is that a stay-put plan follows the policy's own speed or recent motion and not the scene \cite{ref5,ref7,ref9}. In this exploratory test we replaced the ego history of Section 3.1, the only non-visual motion input of the model, on about one step in five and read the plan that the model returned, without acting on it. On a step at 0.5 m/s or less the history was replaced by a \emph{moving history}, a straight line behind the vehicle at a constant 4.0 m/s; the camera frames and the navigation command were unchanged. We ran \texttt{Hazard\mbox{-}heavy\mbox{-}6400} and \texttt{Balanced\mbox{-}6400} once each on eight routes. The outcomes were fixed before any run with a replaced history existed; a preliminary evaluation with this test preceded the runs reported here (Table 3).
 
-Outcomes. A replaced history changes the extent $L$ mechanically (Section 3.1), so the outcomes are defined on the planned change of speed over the plan, which depends on the learned accelerations only. A plan holds speed if its planned speed changes by less than 0.5 m/s over the plan, accelerates if it gains 0.5 m/s or more, decelerates if it loses 0.5 m/s or more, and ends at rest if its final speed is below 0.5 m/s (Supplementary Section S4.10 gives the exact definitions). Among steps at 0.5 m/s or less, W-a (primary) is the share of plans that hold speed under the moving history minus that share under the true history, and W-b is the same difference for plans that end at rest. A checkpoint needs five routes with at least 20 steps in both conditions. The learned controls *depend on the ego history* if the interval of W-a excludes zero; the stay-put plans are tied to a history that reports rest only if, in addition, the share of plans that hold speed is lower under the moving history.
+Outcomes. A replaced history changes the extent $L$ mechanically (Section 3.1), so the outcomes are defined on the planned change of speed over the plan, which depends on the learned accelerations only. A plan holds speed if its planned speed changes by less than 0.5 m/s over the plan, accelerates if it gains 0.5 m/s or more, decelerates if it loses 0.5 m/s or more, and ends at rest if its final speed is below 0.5 m/s (Supplementary Section S4.10 gives the exact definitions). Among steps at 0.5 m/s or less, W-a (primary) is the share of plans that hold speed under the moving history minus that share under the true history, and W-b is the same difference for plans that end at rest. A checkpoint needs five routes with at least 20 steps in both conditions. The learned controls \emph{depend on the ego history} if the interval of W-a excludes zero; the stay-put plans are tied to a history that reports rest only if, in addition, the share of plans that hold speed is lower under the moving history.
 
 Do the controls of the hazard-heavy checkpoint depend on the ego history? They do, but not in the direction that would tie the stay-put plans to it. On the six routes that count, \texttt{Hazard\mbox{-}heavy\mbox{-}6400} planned to hold its speed in 84.29 \% of the steps with the moving history and in 52.29 \% of the steps with the true history (W-a: +32.00 pp, CI [22.63, 36.04], Wilcoxon p = 0.031, the smallest value possible with six routes). It planned to accelerate in 15.71 \% against 47.65 \%. The learned controls therefore depend on the ego history. Because the share of plans that hold speed rose rather than fell, the condition for tying the stay-put plans to a history that reports rest is not met: told that it was moving at 4.0 m/s, this checkpoint more often planned to keep that speed and less often planned to accelerate.
 
@@ -408,7 +416,7 @@ Limits. The test replaced the ego-history tokens only; the camera window, which 
 
 \subsection{Reasoning Text and Plan Classes on the Replayed States (Post Hoc)}
 
-Does the reasoning sentence explain which checkpoint stays put? It does not. On the 384 replayed states of Section 4.2 the frozen language model wrote one sentence per state, the same for all 16 samples and for all three fine-tuned checkpoints (144 distinct sentences); the earlier run of \texttt{Base}, made in a different server process, wrote the same sentence on 208 states. We sorted the sentences by a rule written before the values were computed: *go* if a sentence starts with accelerate, proceed, continue, go, resume, start, move, drive, turn, change lane, merge, nudge or follow; otherwise *stop/hold* if it contains stop, stopped, wait, yield, remain or hold; otherwise *other*, for example keep distance to the lead vehicle. This gives 264 stop/hold, 82 other and 38 go states (Table 8). Within each checkpoint the stay-put share was higher under stop/hold sentences than under go sentences, but the checkpoints differed far more than the sentence classes: under go sentences, where the demonstrator moved off in every state, \texttt{Hazard\mbox{-}heavy\mbox{-}6400} stayed put in 19.24 \% of its samples, and under stop/hold sentences \texttt{Balanced\mbox{-}6400} did so in 0.73 \%. The difference in plans thus arises in the action expert with the text held fixed. Because the sentence does not vary between the samples of a state, these data cannot separate an effect of the sentence from one of the scene it describes.
+Does the reasoning sentence explain which checkpoint stays put? It does not. On the 384 replayed states of Section 4.2 the frozen language model wrote one sentence per state, the same for all 16 samples and for all three fine-tuned checkpoints (144 distinct sentences); the earlier run of \texttt{Base}, made in a different server process, wrote the same sentence on 208 states. We sorted the sentences by a rule written before the values were computed: \emph{go} if a sentence starts with accelerate, proceed, continue, go, resume, start, move, drive, turn, change lane, merge, nudge or follow; otherwise \emph{stop/hold} if it contains stop, stopped, wait, yield, remain or hold; otherwise \emph{other}, for example keep distance to the lead vehicle. This gives 264 stop/hold, 82 other and 38 go states (Table 8). Within each checkpoint the stay-put share was higher under stop/hold sentences than under go sentences, but the checkpoints differed far more than the sentence classes: under go sentences, where the demonstrator moved off in every state, \texttt{Hazard\mbox{-}heavy\mbox{-}6400} stayed put in 19.24 \% of its samples, and under stop/hold sentences \texttt{Balanced\mbox{-}6400} did so in 0.73 \%. The difference in plans thus arises in the action expert with the text held fixed. Because the sentence does not vary between the samples of a state, these data cannot separate an effect of the sentence from one of the scene it describes.
 
 Does the coarse sampler leave a trace? Possibly. Among the low-speed samples of the fine-tuning sets, futures between the two classes (0.64 to 2.0 m) make up 9.43 \% (balanced), 6.39 \% (hazard-heavy) and 8.63 \% (decoupling) (Table 1). On the replayed states the checkpoints returned such plans in 6.58 \%, 27.12 \% and 8.33 \% of their samples, against 9.64 \% of the demonstrator's futures. Only \texttt{Hazard\mbox{-}heavy\mbox{-}6400}, whose set gives staying put the largest weight among low-speed samples (30.94 \%), returned plans in between far more often than its own data contain them. The deployed sampler integrates the flow in eight Euler steps with four evaluations of the expert (Section 3.4), and an integration that pulls samples toward the conditional mean produces plans between two modes where both carry weight. The observation is consistent with this and does not exclude an in-between mode learned by the expert; a replay with a finer integration would separate the two. At low speed such plans fall under the second clause of the gate, so they, too, become held stops.
 

@@ -41,7 +41,11 @@ NUM_ITEM_RE = re.compile(r"^(\d+)\. (.+)$")
 CITE_RE = re.compile(r"\[(\d{1,2}(?:\s*[,–-]\s*\d{1,2})*)\]")
 SCI_RE = re.compile(r"(\d+(?:\.\d+)?)\s*×\s*10\^\{([+\-−]?\d+)\}")
 # Order matters: longer tokens first. Each alternative is kept as one segment.
-INLINE_RE = re.compile(r"(\[\[PENDING.*?\]\]|\$[^$]+\$|\*\*.+?\*\*|`[^`]+`)")
+INLINE_RE = re.compile(r"(\[\[PENDING.*?\]\]|\$[^$]+\$|\*\*.+?\*\*|`[^`]+`|(?<![\w*])\*(?!\*)(?=\S)[^*\n]+?(?<=\S)\*(?![\w*]))")
+# Long text tables (estimated taller than a page) break across pages in the single-column builds; the IEEE Access
+# builder sets this to False, because its two-column layout keeps every table in one float.
+BREAK_LONG_TABLES = True
+LONG_TABLE_LINES = 48
 
 TEXT_ESC = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}",
             "~": r"\textasciitilde{}", "^": r"\textasciicircum{}", "<": r"\ensuremath{<}", ">": r"\ensuremath{>}",
@@ -103,6 +107,8 @@ def inline(text, n_refs, stats=None):
             out.append("\\textbf{" + inline(seg[2:-2], n_refs, stats) + "}")
         elif seg.startswith("`") and seg.endswith("`") and len(seg) > 2:
             out.append(code(seg[1:-1]))
+        elif seg.startswith("*") and seg.endswith("*") and len(seg) > 2:
+            out.append("\\emph{" + inline(seg[1:-1], n_refs, stats) + "}")
         else:
             out.append(plain(seg, n_refs))
     return "".join(out)
@@ -133,6 +139,13 @@ def table_tex(caption, rows, n_refs, stats):
         spec = "".join(">{\\raggedright\\arraybackslash}X" if w > 22 else "l" for w in width)
         if "X" not in spec:
             spec = ">{\\raggedright\\arraybackslash}X" + spec[1:]
+        n_x = max(1, spec.count("X"))
+        est_lines = sum(max(1, max(-(-len(c) // max(12, 90 // ncol)) for c in r)) for r in rows)   # rough height in lines
+        if BREAK_LONG_TABLES and est_lines > LONG_TABLE_LINES:
+            head = body[:2]
+            return "\n".join(["{\\small", "\\begin{xltabular}{\\linewidth}{" + spec + "}", cap + "\\\\", "\\toprule", *head,
+                              "\\endfirsthead", "\\toprule", *head, "\\endhead", "\\bottomrule", "\\endlastfoot", *body[2:],
+                              "\\end{xltabular}}"])
         inner = ["\\begin{tabularx}{\\linewidth}{" + spec + "}", "\\toprule", *body, "\\bottomrule", "\\end{tabularx}"]
         return "\n".join(["\\begin{table}[htbp]", "\\small", cap, *inner, "\\end{table}"])
     inner = ["\\resizebox{\\linewidth}{!}{%", "\\begin{tabular}{" + "l" * ncol + "}", "\\toprule", *body, "\\bottomrule",
@@ -154,7 +167,7 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{booktabs,tabularx,rotating}
+\usepackage{booktabs,tabularx,rotating,xltabular}
 \usepackage{xcolor}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
