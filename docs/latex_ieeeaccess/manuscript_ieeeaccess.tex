@@ -187,8 +187,30 @@ Termination rule and censoring. The harness ends a route after 4,000 ticks (200 
 Non-determinism. The model server does not seed its noise draws, so two runs of the same checkpoint differ from the first step. Between the two passes of each checkpoint of the main pair the per-route standstill difference had a standard deviation of 24.73 pp (\code{Balanced\mbox{-}6400}) and 18.29 pp (\code{Hazard\mbox{-}heavy\mbox{-}6400}) (post hoc). Per-route comparisons and small strata are therefore descriptive only.
 
 Collisions. The leaderboard merges repeated contacts with the same actor before logging; in our analysis, we additionally merge entries with the same actor identifier within each route and report them as collision events.
+\begin{table*}[!t]
+\small
+\caption{Every test and reading of this paper, with its status. Differences are \code{Balanced\mbox{-}6400} minus \code{Hazard\mbox{-}heavy\mbox{-}6400} unless stated. "Met" means: the difference has the stated sign, its 95 \% BCa interval excludes zero and the Wilcoxon p is below 0.05 (F2 has its own criterion). All other comparisons are descriptive, post hoc or exploratory, as labelled.}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\strong{Name} & \strong{Data} & \strong{Measure} & \strong{Counts as met, or reading} & \strong{Status} \\
+\midrule
+F1 & First pass, 44 routes & Share of steps with a near-stationary plan ($L < 1.5$ m) & Negative, interval below zero and p \ensuremath{<} 0.05; Holm-adjusted with F2 & Primary, fixed before the runs \\
+F2 & First pass, 44 routes & Standstill time & Strong result if the interval lies below zero and the estimate is \ensuremath{-}4.0 pp or lower; Holm-adjusted with F1 & Primary, fixed before the runs \\
+R1 & Second pass alone & Near-stationary plans & Sign of the first pass and met & Repeat test, fixed before the runs \\
+R2 & Second pass alone & Standstill outside blocked time & Sign of the first pass and met; Holm-adjusted with R3 & Repeat test, fixed before the runs \\
+R3 & Second pass alone & Blocked time & Sign of the first pass and met; Holm-adjusted with R2 & Repeat test, fixed before the runs \\
+Replay & 384 replayed states, 31 source logs & Stay-put share ($L < 0.64$ m), per-log means & Interval below zero: the experts differ on identical inputs; interval including zero: no shown difference & Reading fixed after a preliminary replay, before the runs (Supplementary Section S4.3) \\
+Gate-off & One pass per checkpoint without the gate & Standstill time and plans, against the mean of the two default passes & A difference that persists supports an origin in the plans; one that shrinks toward the difference between the two default passes means that the gate amplifies it & Exploratory, reading fixed before the runs \\
+Decoupling, plans & One pass of Decoupling-6400 & Near-stationary plans against each of the other two checkpoints & Below Hazard-heavy-6400 (interval below zero) and not different from Balanced-6400 (interval including zero): planning goes with the manoeuvre mix and stationary share & Reading fixed before the runs \\
+Decoupling, remedy & One pass of Decoupling-6400 & Plans, blocked time and Driving Score against Hazard-heavy-6400 & Candidate remedy only if fewer near-stationary plans, no more blocked time and no lower Driving Score, each by its interval & Reading fixed before the runs \\
+W-a & History swap, 8 routes & Share of plans that hold speed, moving minus true history & Interval excluding zero: the controls depend on the ego history; stay-put plans tied to a history that reports rest only if the share is lower & Exploratory, reading fixed before the runs (Supplementary Section S4.10) \\
+Collision wording & Both passes & Collision events per route & One checkpoint is said to have more collisions only if the interval of the two-pass difference excludes zero & Wording rule fixed before the runs \\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
-Pre-specification. (i) The tests of the first pass (F1, F2) and the repeat rule for the second pass (R1 to R3), all defined in Section IV-C, were fixed in writing before the first route of the evaluation was run. We had used the checkpoints, the routes and the measures in preliminary evaluations before that, so these are pre-specified tests on new runs, not a registration prior to all data. (ii) The readings of four further analyses were also fixed before their data: the same-input replay, the decoupling checkpoint, the run without the gate and the history-swap test. We had run each of these four analyses once in the preliminary evaluations and knew its outcome before the runs reported in this paper; we did not change the rules. (iii) All other analyses are post hoc or exploratory and are labelled as such. We changed no decision rule after any look at incomplete data. We recorded these pre-specified rules in writing, each with its date, before the runs to which they apply. The dates were not time-stamped by a third party; Supplementary Section S4.1 gives the full record with its dates.
+
+Pre-specification. Table 3 gives the status of every test and when its rule was fixed; Supplementary Section S4.1 gives the written record. The first-pass tests (F1, F2), the repeat rule (R1 to R3) and the readings of four further analyses (the same-input replay, the decoupling checkpoint, the run without the gate and the history-swap test) were fixed in writing before the runs reported here, but not before all data: the checkpoints, routes and measures had been used in preliminary evaluations, and for the four further analyses we knew the preliminary outcome. These are therefore pre-specified tests on new runs, not a registration. All other analyses are post hoc or exploratory and are labelled as such. No decision rule was changed after any look at incomplete data.
 \begin{table*}[!t]
 \small
 \caption{The measures used in this paper: what each counts, at which level, and where it is defined.}
@@ -208,28 +230,6 @@ Collision event & Leaderboard collision records merged by actor & Outcome & Sect
 Driving Score, route completion & Leaderboard scores per route & Outcome & \cite{ref22} \\
 Success Rate & Share of routes completed without an infraction other than a minimum-speed record (definition of the Bench2Drive tool) & Outcome, descriptive & Supplementary Section S4.4 \\
 Driving Efficiency & Ego speed as a percentage of the speed of the surrounding traffic, at 20 checkpoints per route; definition of the Bench2Drive tool \cite{ref22} & Outcome, post hoc & Section IV-C \\
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-\begin{table*}[!t]
-\small
-\caption{Every test and reading of this paper, with its status. Differences are \code{Balanced\mbox{-}6400} minus \code{Hazard\mbox{-}heavy\mbox{-}6400} unless stated. "Met" means: the difference has the stated sign, its 95 \% BCa interval excludes zero and the Wilcoxon p is below 0.05 (F2 has its own criterion). All other comparisons are descriptive, post hoc or exploratory, as labelled.}
-\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
-\toprule
-\strong{Name} & \strong{Data} & \strong{Measure} & \strong{Counts as met, or reading} & \strong{Status} \\
-\midrule
-F1 & First pass, 44 routes & Share of steps with a near-stationary plan ($L < 1.5$ m) & Negative, interval below zero and p \ensuremath{<} 0.05; Holm-adjusted with F2 & Primary, fixed before the runs \\
-F2 & First pass, 44 routes & Standstill time & Strong result if the interval lies below zero and the estimate is \ensuremath{-}4.0 pp or lower; Holm-adjusted with F1 & Primary, fixed before the runs \\
-R1 & Second pass alone & Near-stationary plans & Sign of the first pass and met & Repeat test, fixed before the runs \\
-R2 & Second pass alone & Standstill outside blocked time & Sign of the first pass and met; Holm-adjusted with R3 & Repeat test, fixed before the runs \\
-R3 & Second pass alone & Blocked time & Sign of the first pass and met; Holm-adjusted with R2 & Repeat test, fixed before the runs \\
-Replay & 384 replayed states, 31 source logs & Stay-put share ($L < 0.64$ m), per-log means & Interval below zero: the experts differ on identical inputs; interval including zero: no shown difference & Reading fixed after a preliminary replay, before the runs (Supplementary Section S4.3) \\
-Gate-off & One pass per checkpoint without the gate & Standstill time and plans, against the mean of the two default passes & A difference that persists supports an origin in the plans; one that shrinks toward the difference between the two default passes means that the gate amplifies it & Exploratory, reading fixed before the runs \\
-Decoupling, plans & One pass of Decoupling-6400 & Near-stationary plans against each of the other two checkpoints & Below Hazard-heavy-6400 (interval below zero) and not different from Balanced-6400 (interval including zero): planning goes with the manoeuvre mix and stationary share & Reading fixed before the runs \\
-Decoupling, remedy & One pass of Decoupling-6400 & Plans, blocked time and Driving Score against Hazard-heavy-6400 & Candidate remedy only if fewer near-stationary plans, no more blocked time and no lower Driving Score, each by its interval & Reading fixed before the runs \\
-W-a & History swap, 8 routes & Share of plans that hold speed, moving minus true history & Interval excluding zero: the controls depend on the ego history; stay-put plans tied to a history that reports rest only if the share is lower & Exploratory, reading fixed before the runs (Supplementary Section S4.10) \\
-Collision wording & Both passes & Collision events per route & One checkpoint is said to have more collisions only if the interval of the two-pass difference excludes zero & Wording rule fixed before the runs \\
 \bottomrule
 \end{tabularx}
 \end{table*}
