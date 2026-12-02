@@ -323,7 +323,7 @@ def draw_model(C, S, y0, header=None):
     ux = 7.4
     box2(C, ux, yc, 0.9, 0.8, "unicycle", "integration\nfrom $v_0$", kind="ctrl")
     arrow2(C, (ex + 1.3, yc), (ux, yc))
-    C.text((ex + 1.3 + ux) / 2, yc - 0.06, "64 ×\n(a, κ)", ha="center", va="top", fontsize=SM, color=SUB, linespacing=1.15)
+    C.text((ex + 1.3 + ux) / 2, yc - 0.06, "64 ×\n($a$, $\\kappa$)", ha="center", va="top", fontsize=SM, color=SUB, linespacing=1.15)
     arrow2(C, (ux + 0.9, yc), (8.52, yc))
 
     m, name, color = MODELS[0]
@@ -349,7 +349,7 @@ def draw_model(C, S, y0, header=None):
     for sp in ax.spines.values():
         sp.set_color("#8C8C8C")
     C.text(8.53, yc + ih / 2 + 0.05, "64 waypoints, 0.1 s apart", va="bottom", fontsize=SM, weight="bold")
-    C.text(8.53, yc - ih / 2 - 0.05, f"plan 16 of 16, L = {La:.1f} m", va="top", fontsize=SM, color=SUB)
+    C.text(8.53, yc - ih / 2 - 0.05, f"plan 16 of 16, $L$ = {La:.1f} m", va="top", fontsize=SM, color=SUB)
     legend_swatches(C, ex - 0.1, y0 + 0.15, [("frozen", "frozen"), ("tuned", "fine-tuned")])
     return {"plan": f"{name}, plan 16 of 16 (sorted by L)", "L": La, "waypoints_visible": int(seen.sum()), "hood_row": int(hood),
             "max_pinhole_ftheta_px": float(diff[seen].max())}
@@ -396,7 +396,7 @@ def draw_controller(C, E, y0, header=None):
                                                length_includes_head=True, color="0.3", zorder=4))
     arc = np.linspace(0, -o["alpha_rad"], 30)
     ax.plot(3.6 * np.sin(-arc), 3.6 * np.cos(arc), color="black", lw=1.1)
-    ax.text(-0.15, 3.65, "α", fontsize=FS, ha="right", va="bottom")
+    ax.text(-0.15, 3.65, r"$\alpha$", fontsize=FS, ha="right", va="bottom")
     ax.text(-ty + 0.4, tx, f"$k$ = {k + 1}", fontsize=fv, ha="left", va="center")
     ax.set_xlim(-3.2, 3.2)
     ax.set_ylim(-1.5, 8.5)
@@ -413,17 +413,17 @@ def draw_controller(C, E, y0, header=None):
     box2(C, 2.05, ym, pw, 1.0, "path length", "$s_k$ from waypoint 1 to $k$\n$t_k$ = 0.1$k$ s,  $L$ = $s_{64}$", kind="ctrl")
     C.text(2.05 + pw / 2, ym - 0.56, f"$L$ = {o['L']:.1f} m", ha="center", va="top", fontsize=fv, color=color)
     rows = {
-        y0 + 2.42: [("target point", "first $k$ with $s_k$ ≥ $l$\n$l$ = 5 + 0.4$v$ m\n(turns 5.5 + 0.3$v$),\n$v$ = speed in m/s",
-                     f"$l$ = {o['lookahead_m']:.1f} m → $k$ = {k + 1}"),
-                    ("heading error α", "angle from the car's\nheading to the target\n(in radians)",
-                     f"α = {np.degrees(o['alpha_rad']):.1f}° ({o['alpha_rad']:.3f} rad)"),
-                    ("steering PID", "$s$ = 1.95α + 0.05ΣαΔ$t$\n+ 0.2Δα/Δ$t$, clipped to ±1\nΣ over the last 10 steps\n|Δ$s$| ≤ 0.1 per step, |$s$| ≤ 0.8",
+        y0 + 2.42: [("target point", "first $k$ with $s_k$ ≥ $\\ell$\n$\\ell$ = 5 + 0.4$v$ m\n(turns 5.5 + 0.3$v$),\n$v$ = speed in m/s",
+                     f"$\\ell$ = {o['lookahead_m']:.1f} m → $k$ = {k + 1}"),
+                    ("heading error $\\alpha$", "angle from the car's\nheading to the target\n(in radians)",
+                     f"$\\alpha$ = {np.degrees(o['alpha_rad']):.1f}° ({o['alpha_rad']:.3f} rad)"),
+                    ("steering PID", "$s$ = 1.95$\\alpha$ + 0.05Σ$\\alpha$Δ$t$\n+ 0.2Δ$\\alpha$/Δ$t$, clipped to ±1\nΣ over the last 10 steps\n|Δ$s$| ≤ 0.1 per step, |$s$| ≤ 0.8",
                      f"$s$ = {o['steer_pid']:.2f} → {o['steer_limited']:.2f} (limits)")],
         y0 + 0.86: [("planned speed", "$v_p$ = $s_k$ / $t_k$\nat the target point\n(lowered if the plan\nslows within 2.5 s)",
                      f"$v_p$ = {o['v_planned_kmh']:.1f} km/h"),
-                    ("target speed $v^*$", "≤ 3.6√(2·1.8·$L$) km/h,\ncurve limit, 35 km/h;\n0 if the gate holds",
-                     f"$v^*$ = {o['target_speed_kmh']:.1f} km/h, car {3.6 * v:.1f}"),
-                    ("speed PID", "$u$ = 1.0$e$ + 0.05Σ$e$Δ$t$\nclipped to ±1; Σ: last 10 steps\n$e$ = $v^*$ − $v$ in km/h\nthrottle ≤ 0.6; brake if $u$ < 0",
+                    ("target speed $v^{\\!*}$", "≤ 3.6√(2·1.8·$L$) km/h,\ncurve limit, 35 km/h;\n0 if the gate holds",
+                     f"$v^{{\\!*}}$ = {o['target_speed_kmh']:.1f} km/h, car {3.6 * v:.1f}"),
+                    ("speed PID", "$u$ = 1.0$e$ + 0.05Σ$e$Δ$t$\nclipped to ±1; Σ: last 10 steps\n$e$ = $v^{\\!*}$ − $v$ in km/h\nthrottle ≤ 0.6; brake if $u$ < 0",
                      f"$e$ = {o['speed_error_kmh']:.1f} → $u$ = {o['u']:.1f} → throttle {o['throttle_pid']:.1f}")],
     }
     x0, gap, bws, bh = 3.8, 0.17, (1.3, 1.45, 1.9), 1.12
