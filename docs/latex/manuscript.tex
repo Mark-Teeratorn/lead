@@ -119,14 +119,6 @@ The conjecture is not one of our tests. It was formulated after first closed-loo
 
 \subsection{Fine-Tuning Datasets}
 
-Demonstrations come from the LEAD \cite{ref48} privileged expert, recorded in CARLA 0.9.16 at rendering quality Epic. The two fine-tuning sets of the main design, one per mix and each of 6,400 samples, are drawn from one verified training pool of 34,132 samples. Each sample is labelled with a scenario group (A--F) and a navigation manoeuvre. A sample is stationary if the ego vehicle moves less than 0.5 m over its 6.4 s future.
-
-Each mix, or regime, is specified by target marginals: the group shares, the manoeuvre shares and the stationary share (Table 1). The balanced and hazard-heavy sets share 4,284 samples (66.9 \% of each). All sets share one validation split of 1,567 samples.
-
-The two regimes differ in three factors at once (group mix, lateral balance and stationary share), and in this pool the factors are coupled, so comparisons between regimes estimate the effect of the bundle. A third set of 6,400 samples has the scenario-group shares of the hazard-heavy mix with the manoeuvre shares and the 2 \% stationary share of the balanced mix. It is called the decoupling mix here; it separates the group mix from the lateral-plus-stationary bundle. We trained one model, \texttt{Decoupling\mbox{-}6400}, on it with the recipe and schedule of the other two models (Section 4.5).
-
-Training and evaluation routes overlap: training samples of the hazard-heavy and balanced sets touch seven of the 44 evaluation routes (87 and 78 samples); the count for the decoupling set, which shares 86.3 \% of its samples with the balanced set, was not determined. Because the overlap is of similar size in both regimes, it bears mainly on comparisons against the unadapted Alpamayo 1.5, which is called \texttt{Base} here. Section 4.3 reports the two main contrasts on the 37 untouched routes (values in Supplementary Section S4.4), and Supplementary Section S3.3 gives the scenario groups, the construction and the overlap in full.
-
 \begin{table}[htbp]
 \small
 \caption{Composition of the three fine-tuning sets, each of 6,400 samples (targets equal realised values for all three sets). Scenario groups: A obstacle avoidance and construction, B junctions, C hazards and emergencies, D highway and merging, E vulnerable road users and dynamic conflicts, F baseline and signal compliance. The name hazard-heavy refers to the higher shares of groups A and C, not to the observed hazard share in the row "Brake / hazard share".}
@@ -143,6 +135,14 @@ Samples at \ensuremath{\leq} 0.5 m/s: stay put / start / between & 663 / 1,343 /
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Demonstrations come from the LEAD \cite{ref48} privileged expert, recorded in CARLA 0.9.16 at rendering quality Epic. The two fine-tuning sets of the main design, one per mix and each of 6,400 samples, are drawn from one verified training pool of 34,132 samples. Each sample is labelled with a scenario group (A--F) and a navigation manoeuvre. A sample is stationary if the ego vehicle moves less than 0.5 m over its 6.4 s future.
+
+Each mix, or regime, is specified by target marginals: the group shares, the manoeuvre shares and the stationary share (Table 1). The balanced and hazard-heavy sets share 4,284 samples (66.9 \% of each). All sets share one validation split of 1,567 samples.
+
+The two regimes differ in three factors at once (group mix, lateral balance and stationary share), and in this pool the factors are coupled, so comparisons between regimes estimate the effect of the bundle. A third set of 6,400 samples has the scenario-group shares of the hazard-heavy mix with the manoeuvre shares and the 2 \% stationary share of the balanced mix. It is called the decoupling mix here; it separates the group mix from the lateral-plus-stationary bundle. We trained one model, \texttt{Decoupling\mbox{-}6400}, on it with the recipe and schedule of the other two models (Section 4.5).
+
+Training and evaluation routes overlap: training samples of the hazard-heavy and balanced sets touch seven of the 44 evaluation routes (87 and 78 samples); the count for the decoupling set, which shares 86.3 \% of its samples with the balanced set, was not determined. Because the overlap is of similar size in both regimes, it bears mainly on comparisons against the unadapted Alpamayo 1.5, which is called \texttt{Base} here. Section 4.3 reports the two main contrasts on the 37 untouched routes (values in Supplementary Section S4.4), and Supplementary Section S3.3 gives the scenario groups, the construction and the overlap in full.
 
 \subsection{Fine-Tuning, Inference and Controller}
 
