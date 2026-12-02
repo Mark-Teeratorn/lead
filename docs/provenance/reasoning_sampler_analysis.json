@@ -1,0 +1,167 @@
+{
+ "states": 384,
+ "plans_per_state": 16,
+ "all_16_samples_share_one_sentence": true,
+ "states_with_identical_sentence_in_all_three_fine_tuned": 384,
+ "states_with_identical_sentence_fine_tuned_and_base": 208,
+ "distinct_sentences": 144,
+ "states_per_sentence_class": {
+  "stop/hold": 264,
+  "other": 82,
+  "go": 38
+ },
+ "plan_classes_by_sentence_class_pct": {
+  "Balanced-6400": {
+   "stop/hold": {
+    "plans": 4224,
+    "stays put": 0.7339015151515151,
+    "in between": 8.072916666666666,
+    "starts moving": 91.19318181818181
+   },
+   "other": {
+    "plans": 1312,
+    "stays put": 0.6097560975609756,
+    "in between": 4.115853658536586,
+    "starts moving": 95.27439024390245
+   },
+   "go": {
+    "plans": 608,
+    "stays put": 0.0,
+    "in between": 1.480263157894737,
+    "starts moving": 98.51973684210526
+   }
+  },
+  "Hazard-heavy-6400": {
+   "stop/hold": {
+    "plans": 4224,
+    "stays put": 26.136363636363637,
+    "in between": 28.172348484848484,
+    "starts moving": 45.691287878787875
+   },
+   "other": {
+    "plans": 1312,
+    "stays put": 13.262195121951219,
+    "in between": 26.14329268292683,
+    "starts moving": 60.59451219512195
+   },
+   "go": {
+    "plans": 608,
+    "stays put": 19.24342105263158,
+    "in between": 21.875,
+    "starts moving": 58.88157894736842
+   }
+  },
+  "Decoupling-6400": {
+   "stop/hold": {
+    "plans": 4224,
+    "stays put": 1.728219696969697,
+    "in between": 10.203598484848484,
+    "starts moving": 88.06818181818181
+   },
+   "other": {
+    "plans": 1312,
+    "stays put": 1.295731707317073,
+    "in between": 4.039634146341464,
+    "starts moving": 94.66463414634147
+   },
+   "go": {
+    "plans": 608,
+    "stays put": 0.16447368421052633,
+    "in between": 4.605263157894737,
+    "starts moving": 95.23026315789474
+   }
+  },
+  "Base": {
+   "stop/hold": {
+    "plans": 4224,
+    "stays put": 5.326704545454546,
+    "in between": 6.202651515151516,
+    "starts moving": 88.47064393939394
+   },
+   "other": {
+    "plans": 1312,
+    "stays put": 2.2865853658536586,
+    "in between": 3.5060975609756095,
+    "starts moving": 94.20731707317073
+   },
+   "go": {
+    "plans": 608,
+    "stays put": 2.138157894736842,
+    "in between": 1.644736842105263,
+    "starts moving": 96.21710526315789
+   }
+  }
+ },
+ "plan_classes_all_states_pct": {
+  "Balanced-6400": {
+   "plans": 6144,
+   "stays put": 0.634765625,
+   "in between": 6.575520833333333,
+   "starts moving": 92.78971354166667
+  },
+  "Hazard-heavy-6400": {
+   "plans": 6144,
+   "stays put": 22.705078125,
+   "in between": 27.115885416666668,
+   "starts moving": 50.179036458333336
+  },
+  "Decoupling-6400": {
+   "plans": 6144,
+   "stays put": 1.4811197916666667,
+   "in between": 8.333333333333334,
+   "starts moving": 90.185546875
+  },
+  "Base": {
+   "plans": 6144,
+   "stays put": 4.361979166666667,
+   "in between": 5.17578125,
+   "starts moving": 90.46223958333333
+  }
+ },
+ "demonstrator_future_classes_pct": {
+  "plans": 384,
+  "stays put": 3.90625,
+  "in between": 9.635416666666666,
+  "starts moving": 86.45833333333333
+ },
+ "demonstrator_by_sentence_class_pct": {
+  "stop/hold": {
+   "plans": 264,
+   "stays put": 4.545454545454546,
+   "in between": 12.5,
+   "starts moving": 82.95454545454545
+  },
+  "other": {
+   "plans": 82,
+   "stays put": 3.658536585365854,
+   "in between": 4.878048780487805,
+   "starts moving": 91.46341463414635
+  },
+  "go": {
+   "plans": 38,
+   "stays put": 0.0,
+   "in between": 0.0,
+   "starts moving": 100.0
+  }
+ },
+ "fine_tuning_sets_low_speed_classes_pct": {
+  "Balanced": {
+   "low_speed_samples": 1570,
+   "stays put": 10.89171974522293,
+   "in between": 9.426751592356688,
+   "starts moving": 79.68152866242038
+  },
+  "Hazard-heavy": {
+   "low_speed_samples": 2143,
+   "stays put": 30.937937470835276,
+   "in between": 6.392907139524032,
+   "starts moving": 62.66915538964069
+  },
+  "Decoupling": {
+   "low_speed_samples": 1507,
+   "stays put": 11.081619110816192,
+   "in between": 8.626410086264102,
+   "starts moving": 80.2919708029197
+  }
+ }
+}

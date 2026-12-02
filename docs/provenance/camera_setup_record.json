@@ -1,0 +1,91 @@
+{
+ "evaluation_cameras": {
+  "cross_left": {
+   "x": 1.0,
+   "y": -0.5,
+   "z": 2.4,
+   "yaw": -60.0,
+   "fov": 120,
+   "width": 1920,
+   "height": 1080,
+   "sensor_tick_set": false
+  },
+  "front_wide": {
+   "x": 1.5,
+   "y": 0.0,
+   "z": 2.4,
+   "yaw": 0.0,
+   "fov": 120,
+   "width": 1920,
+   "height": 1080,
+   "sensor_tick_set": false
+  },
+  "cross_right": {
+   "x": 1.0,
+   "y": 0.5,
+   "z": 2.4,
+   "yaw": 60.0,
+   "fov": 120,
+   "width": 1920,
+   "height": 1080,
+   "sensor_tick_set": false
+  },
+  "front_tele": {
+   "x": 1.5,
+   "y": 0.0,
+   "z": 2.4,
+   "yaw": 0.0,
+   "fov": 30,
+   "width": 1920,
+   "height": 1080,
+   "sensor_tick_set": false
+  }
+ },
+ "recording_rig_cameras": {
+  "camera_cross_left_120fov": {
+   "x": 0.955,
+   "y": -0.93,
+   "z": 1.258,
+   "yaw": -67.0,
+   "fov": 120.0
+  },
+  "camera_front_wide_120fov": {
+   "x": 0.354,
+   "y": 0.0,
+   "z": 1.787,
+   "yaw": 0.0,
+   "fov": 120.0
+  },
+  "camera_cross_right_120fov": {
+   "x": 0.955,
+   "y": 0.93,
+   "z": 1.258,
+   "yaw": 67.0,
+   "fov": 120.0
+  },
+  "camera_front_tele_30fov": {
+   "x": 0.224,
+   "y": 0.068,
+   "z": 1.801,
+   "yaw": 0.0,
+   "fov": 30.0
+  }
+ },
+ "evaluation_height_m": [
+  2.4
+ ],
+ "recording_height_m": [
+  1.258,
+  1.801
+ ],
+ "evaluation_side_yaw_deg": [
+  60.0
+ ],
+ "recording_side_yaw_deg": [
+  67.0
+ ],
+ "frames_per_camera": 4,
+ "closed_loop_frame_spacing_s": 0.05,
+ "closed_loop_note": "one frame appended per 20 Hz step; no sensor_tick set",
+ "training_and_replay_frame_spacing_s": 0.1
+}

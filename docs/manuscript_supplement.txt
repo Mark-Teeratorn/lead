@@ -1,6 +1,6 @@
 Supplementary Material for "The Inertia Problem in a Fine-Tuned Vision-Language-Action Driving Policy: Higher Driving Efficiency at a Comparable Driving Score"
 
-This supplement gives further detail on the methods and results of the main text. Sections S3.1 to S3.4 extend Section 3, Section S4.1 holds the evaluation protocol and the record of pre-specification with its dates, and Section S4.2 gives the collision events on the routes with blocked time. Sections S4.3 to S4.10 hold the details and secondary results that Sections 4.2 to 4.7 of the main text summarise: the same-input replay (S4.3), the matched pair (S4.4), the blocked-time diagnosis (S4.5), driving efficiency and speed (S4.6), the runs without the standstill gate (S4.7), the decoupling checkpoint (S4.8), the comparison with the unadapted policy (S4.9) and the motion-history swap test (S4.10). Tables S1 and S2 are in this supplement; tables, figures and sections without the prefix S are those of the main text, and reference numbers in square brackets refer to its reference list.
+This supplement gives further detail on the methods and results of the main text. Sections S3.1 to S3.4 extend Section 3, Section S4.1 holds the evaluation protocol and the record of pre-specification with its dates, and Section S4.2 gives the collision events on the routes with blocked time. Sections S4.3 to S4.10 hold the details and secondary results that Sections 4.2 to 4.7 of the main text summarise: the same-input replay (S4.3), the matched pair (S4.4), the blocked-time diagnosis (S4.5), driving efficiency and speed (S4.6), the runs without the standstill gate (S4.7), the decoupling checkpoint (S4.8), the comparison with the unadapted policy (S4.9) the motion-history swap test (S4.10), and the reasoning text and plan classes on the replayed states (S4.11). Tables S1 and S2 are in this supplement; tables, figures and sections without the prefix S are those of the main text, and reference numbers in square brackets refer to its reference list.
 
 ## S3.1 The Trajectory Extent
 
@@ -193,3 +193,24 @@ The hazard-heavy checkpoint. On the six routes that count, `Hazard-heavy-6400` p
 The balanced checkpoint. `Balanced-6400` was rarely at low speed, and only three of its eight routes had 20 steps in both conditions. Pooled over its low-speed steps it planned to accelerate in 97.95 % of 1,168 steps with the moving history and in 96.71 % of 4,405 steps with the true history, and to hold speed in 2.05 % against 2.95 %.
 
 What happened with a stationary history on steps where the vehicle was moving (descriptive, eight routes)? From a stationary history the integration starts at $v_0 = 0$, so a plan that ends at rest is here a plan without acceleration from rest, not a braking plan. `Hazard-heavy-6400` returned such a plan in 30.22 % of these steps against 0.08 % with the true history (+30.14 pp, CI [16.58, 42.00]), and `Balanced-6400` in 3.05 % against 0.00 % (+3.05 pp, CI [0.30, 8.11]). We did not compare the two checkpoints by a test on these steps, and these values carry no reading. A moving history with camera frames that show no motion is an input the model was not trained on, and so is the reverse.
+
+
+## S4.11 Reasoning Text and Plan Classes on the Replayed States
+
+Post hoc and descriptive. Script `scripts/evaluation/reasoning_sampler_analysis.py`; values in `docs/provenance/reasoning_sampler_analysis.json`. The data are the 384 replayed states of Section 4.2 with their 16 plans per checkpoint and the reasoning sentence the language model wrote for each plan.
+
+Reasoning text. On every state, all 16 samples of a checkpoint carried one sentence, and the three fine-tuned checkpoints carried the same sentence on all 384 states (144 distinct sentences). The earlier run of `Base`, made in a different server process, carried the same sentence on 208 states. We sorted the sentences by a rule written before the values were computed: *go* if a sentence starts with accelerate, proceed, continue, go, resume, start, move, drive, turn, change lane, merge, nudge or follow; otherwise *stop/hold* if it contains stop, stopped, wait, yield, remain or hold; otherwise *other* (for example, keep distance to the lead vehicle). This gives 264 stop/hold, 82 other and 38 go states.
+
+Table S3: Plans of each checkpoint on the replayed states by the class of the sentence (% of plans: stays put $L < 0.64$ m / in between / starts moving $L \ge 2.0$ m), and the demonstrator's futures on the same states (% of states).
+
+| | Stop/hold (264 states) | Other (82) | Go (38) | All (384) |
+| :--- | :---: | :---: | :---: | :---: |
+| Demonstrator | 4.55 / 12.50 / 82.95 | 3.66 / 4.88 / 91.46 | 0.00 / 0.00 / 100.00 | 3.91 / 9.64 / 86.46 |
+| `Balanced-6400` | 0.73 / 8.07 / 91.19 | 0.61 / 4.12 / 95.27 | 0.00 / 1.48 / 98.52 | 0.63 / 6.58 / 92.79 |
+| `Hazard-heavy-6400` | 26.14 / 28.17 / 45.69 | 13.26 / 26.14 / 60.59 | 19.24 / 21.88 / 58.88 | 22.71 / 27.12 / 50.18 |
+| `Decoupling-6400` | 1.73 / 10.20 / 88.07 | 1.30 / 4.04 / 94.66 | 0.16 / 4.61 / 95.23 | 1.48 / 8.33 / 90.19 |
+| `Base` | 5.33 / 6.20 / 88.47 | 2.29 / 3.51 / 94.21 | 2.14 / 1.64 / 96.22 | 4.36 / 5.18 / 90.46 |
+
+Within each checkpoint the stay-put share was higher under stop/hold sentences than under go sentences, so plan and sentence are not unrelated; between checkpoints, however, the shares differ far more than between sentence classes, and `Hazard-heavy-6400` stayed put more often under go sentences than `Balanced-6400` did under stop/hold sentences. The sentence is a function of the input and does not vary between samples of a state, so these data cannot separate an effect of the sentence from one of the scene it describes.
+
+Plans in between. Among the low-speed samples of the fine-tuning sets, futures in between make up 9.43 % (balanced), 6.39 % (hazard-heavy) and 8.63 % (decoupling) (Table 1). The checkpoints returned such plans in 6.58 %, 27.12 % and 8.33 % of their samples on the replayed states. Only the hazard-heavy checkpoint, whose set gives staying put the largest weight among low-speed samples (30.94 %), returned plans in between far more often than its own data contain them. The deployed sampler integrates the flow in eight Euler steps with four evaluations of the expert (Section S3.4); an integration that pulls samples toward the conditional mean produces plans between two modes where both carry weight. The observation is consistent with that and does not exclude an in-between mode learned by the expert; a replay with a finer integration would separate the two.
